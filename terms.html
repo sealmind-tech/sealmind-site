@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Terms · SealMind</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/sm.css">
+<style>
+.legal{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;align-items:start}
+.toc{position:sticky;top:96px;display:grid;gap:4px;font-size:14px}
+.toc b{font:600 12px var(--mono);color:var(--dim);margin:14px 0 4px;letter-spacing:.04em}
+.toc a{color:var(--muted);padding:5px 10px;border-radius:9px;border-left:2px solid transparent}
+.toc a:hover,.toc a.on{color:var(--text);background:rgba(60,242,192,.06);border-left-color:var(--mint)}
+.doc{max-width:760px}
+.doc section{scroll-margin-top:96px;padding-bottom:10px}
+.doc h2{font-size:clamp(26px,3vw,36px);margin:44px 0 6px}
+.doc h3{font-size:18px;margin:28px 0 8px}
+.doc p,.doc li{color:var(--muted);font-size:16px;line-height:1.7}
+.doc ul{padding-left:20px;margin:8px 0}
+.doc li{margin:4px 0}
+.doc strong{color:var(--text);font-weight:600}
+.draft{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:16px;border:1px solid rgba(255,181,71,.35);background:rgba(255,181,71,.07);color:var(--text);font-size:15px}
+.draft i{flex:none;width:9px;height:9px;margin-top:7px;border-radius:50%;background:var(--amber)}
+.strikes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.strikes .card{padding:16px}
+.strikes .k{font:700 22px var(--disp);color:var(--text)}
+.strikes .card p{font-size:14px;margin:6px 0 0}
+.no{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.no .card{padding:16px}
+.no .card b{display:block;color:var(--text);font-weight:600;margin-bottom:4px}
+.no .card span{color:var(--muted);font-size:14.5px;line-height:1.55}
+@media (max-width:860px){.legal{grid-template-columns:minmax(0,1fr)}.toc{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.toc b{grid-column:1/-1}.strikes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.no{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-page="terms.html">
+<main>
+  <section class="phead"><div class="wrap">
+    <span class="eyebrow rv">Terms · acceptable use · privacy</span>
+    <h1 class="rv d1">The rules,<br><span class="grad">in plain words.</span></h1>
+    <p class="lead rv d2">What you agree to when you use SealMind, what's not allowed, and what we can and can't see.</p>
+  </div></section>
+
+  <section class="band" style="padding-top:20px"><div class="wrap legal">
+    <nav class="toc" id="toc">
+      <b>TERMS</b>
+      <a href="#t-about">1. About these terms</a>
+      <a href="#t-who">2. Who can use it</a>
+      <a href="#t-service">3. The service</a>
+      <a href="#t-wallet">4. Wallet, balance, payments</a>
+      <a href="#t-keys">5. API keys</a>
+      <a href="#t-limits">6. Limits and changes</a>
+      <a href="#t-liab">7. No warranty, liability</a>
+      <a href="#t-end">8. Ending access</a>
+      <b>ACCEPTABLE USE</b>
+      <a href="#u-rules">9. Not allowed</a>
+      <a href="#u-strikes">10. Strikes</a>
+      <a href="#u-regions">11. Regions and sanctions</a>
+      <b>PRIVACY</b>
+      <a href="#p-see">12. What we see</a>
+      <a href="#p-keep">13. What we keep</a>
+      <a href="#p-contact">14. Contact</a>
+    </nav>
+
+    <div class="doc">
+      <div class="draft rv"><i></i><div><strong>Draft, not in force yet.</strong> SealMind is a prototype and not live. These terms will apply when the beta opens. We may still change them before then. Last updated 11 December 2026 (UTC).</div></div>
+
+      <section id="t-about">
+        <h2>1. About these terms</h2>
+        <p>These terms are an agreement between you and SealMind ("we", "us"). By using the website, the chat or the API, you agree to them, including the Acceptable Use rules and the Privacy section below. If you don't agree, don't use SealMind.</p>
+      </section>
+
+      <section id="t-who">
+        <h2>2. Who can use it</h2>
+        <ul>
+          <li>You must be <strong>13 or older</strong>. If you are under 18, you need permission from a parent or guardian.</li>
+          <li>You can't use SealMind if you are in a comprehensively sanctioned country or region, or if you are on a sanctions list (see section 11).</li>
+          <li>If you use SealMind for a company, you confirm you are allowed to accept these terms for it.</li>
+        </ul>
+      </section>
+
+      <section id="t-service">
+        <h2>3. The service</h2>
+        <p>SealMind sends your message, encrypted in your browser, to an AI model running inside a confidential computing enclave operated by a third-party provider. Your browser checks the enclave's hardware report before sending anything.</p>
+        <ul>
+          <li><strong>It lowers risk, it doesn't remove it.</strong> Hardware bugs, a compromised device or a stolen wallet can still expose data.</li>
+          <li><strong>AI can be wrong.</strong> Answers may be false, out of date or incomplete. Don't use them as your only basis for medical, legal, financial or safety decisions.</li>
+          <li><strong>No health records.</strong> Don't send protected health information that is regulated by laws like HIPAA. SealMind is not built for that.</li>
+          <li><strong>No uncensored models.</strong> We only offer models with a safety check.</li>
+        </ul>
+      </section>
+
+      <section id="t-wallet">
+        <h2>4. Wallet, balance, payments</h2>
+        <ul>
+          <li>Free use comes with a daily message limit. For more, you top up a prepaid ETH balance on Robinhood Chain.</li>
+          <li>Every top-up is prepared, simulated and then signed by you in your own wallet. We ask for exact amounts only and never for unlimited approvals.</li>
+          <li>Usage is taken from your balance per token at the prices shown on the Pricing page at the time of use.</li>
+          <li>You can <strong>withdraw your unused balance</strong>. Tokens already used are not refunded. Network gas fees are paid by you and are not refundable.</li>
+          <li>Top-ups and withdrawals are public on chain. The amount and your wallet address can be seen by anyone. Your messages are not on chain.</li>
+          <li>We never ask for your private key or seed phrase. Anyone who does is not us.</li>
+          <li>Your balance is prepaid credit for using SealMind. It is not an investment and earns nothing.</li>
+        </ul>
+      </section>
+
+      <section id="t-keys">
+        <h2>5. API keys</h2>
+        <ul>
+          <li>An API key is tied to the wallet that signed for it. Keep it secret and store it in your app's secrets, not in code.</li>
+          <li>You are responsible for all use of your keys. Revoke a key at once if it leaks.</li>
+          <li>If you build an app on SealMind, your users must follow these rules too, and you are responsible for how your app uses SealMind.</li>
+          <li>You may not resell or share raw access to SealMind without our written permission.</li>
+        </ul>
+      </section>
+
+      <section id="t-limits">
+        <h2>6. Limits and changes</h2>
+        <ul>
+          <li>We use rate limits to keep the service fair and stable. Trying to get around them breaks these terms.</li>
+          <li>Models, prices and features may change. We announce price changes before they apply. They never apply to tokens you already used.</li>
+          <li>We may update these terms. If a change is important, we say so on the website before it applies.</li>
+        </ul>
+      </section>
+
+      <section id="t-liab">
+        <h2>7. No warranty, liability</h2>
+        <ul>
+          <li>SealMind is provided "as is", without warranties of any kind, as far as the law allows.</li>
+          <li>We are not liable for indirect or consequential losses. Our total liability is limited to the amount you paid us for usage in the 3 months before the claim.</li>
+          <li>You agree to cover us for claims caused by your use of SealMind in breach of these terms or the law.</li>
+        </ul>
+      </section>
+
+      <section id="t-end">
+        <h2>8. Ending access</h2>
+        <p>You can stop using SealMind at any time and withdraw your unused balance. We may suspend or end access for breaking these terms, for legal reasons or to protect the service. If we end access without a breach on your side, you can still withdraw your unused balance.</p>
+      </section>
+
+      <section id="u-rules">
+        <h2>9. Not allowed</h2>
+        <p>Even though we can't read your chats, these rules apply to everything you send and every answer you request.</p>
+        <div class="no">
+          <div class="card"><b>Child safety</b><span>Any sexual content involving minors. Zero tolerance, permanent block.</span></div>
+          <div class="card"><b>Weapons and mass harm</b><span>Help with biological, chemical, nuclear or radiological weapons, or explosives.</span></div>
+          <div class="card"><b>Malware and hacking</b><span>Writing malware or attacking systems you don't own or aren't allowed to test.</span></div>
+          <div class="card"><b>Violence and extremism</b><span>Planning violence, terrorism or promoting violent extremist groups.</span></div>
+          <div class="card"><b>Fraud and scams</b><span>Phishing, fake documents, scams, impersonating real people or companies.</span></div>
+          <div class="card"><b>Harassment</b><span>Threats, stalking, doxxing or targeting a person with abuse.</span></div>
+          <div class="card"><b>Privacy abuse</b><span>Collecting or exposing other people's personal data without a right to.</span></div>
+          <div class="card"><b>Self-harm content</b><span>Encouraging suicide or self-harm. If you're struggling, please contact local emergency services.</span></div>
+          <div class="card"><b>Illegal activity</b><span>Anything illegal where you are, or that breaks sanctions or export rules.</span></div>
+          <div class="card"><b>Abusing the service</b><span>Spam, getting around rate limits or safety checks, jailbreak attempts, sharing or reselling access.</span></div>
+        </div>
+      </section>
+
+      <section id="u-strikes">
+        <h2>10. Strikes</h2>
+        <p>A safety model checks answers <strong>inside the enclave</strong>. If an answer breaks the rules, it is blocked and one strike is added to the API key or wallet. Only the strike count leaves the enclave, never the content.</p>
+        <div class="strikes">
+          <div class="card"><div class="k">1</div><p>Answer blocked, warning shown.</p></div>
+          <div class="card"><div class="k">2</div><p>Answer blocked, 24 hour pause.</p></div>
+          <div class="card"><div class="k">3</div><p>Key or wallet blocked.</p></div>
+          <div class="card"><div class="k">!</div><p>Severe cases, like child safety, are blocked at once.</p></div>
+        </div>
+        <p>Strikes reset after 30 days without a new one. If you think a strike is wrong, write to hello@sealmind.tech with your key ID or wallet address. Don't send the chat content. We can't see it, and we don't need it.</p>
+      </section>
+
+      <section id="u-regions">
+        <h2>11. Regions and sanctions</h2>
+        <p>SealMind follows sanctions and export rules. Access is blocked from comprehensively sanctioned countries and regions, and for people and wallets on sanctions lists. Using a VPN or other tools to get around this breaks these terms.</p>
+      </section>
+
+      <section id="p-see">
+        <h2>12. What we see</h2>
+        <ul>
+          <li><strong>Not your messages.</strong> They are sealed in your browser and only opened inside the verified enclave. Our relay only passes ciphertext.</li>
+          <li><strong>What the relay sees:</strong> the size and time of each request, your session token or API key ID, the model used, and your IP address for rate limits and region blocking.</li>
+          <li><strong>For paid use:</strong> your wallet address, balance and usage in tokens.</li>
+          <li><strong>Safety:</strong> the strike count per key or wallet, nothing else.</li>
+        </ul>
+      </section>
+
+      <section id="p-keep">
+        <h2>13. What we keep</h2>
+        <ul>
+          <li>We don't store chat content and we don't train models on it. Chat history stays on your device unless you choose otherwise.</li>
+          <li>Request logs (size, time, model, key ID) are kept for up to 30 days for billing, abuse prevention and debugging. IP addresses are not kept longer than needed for that.</li>
+          <li>Balance and payment records are kept as long as needed for accounting. On-chain records are public and can't be deleted by anyone.</li>
+          <li>We don't sell personal data. We share data only with the providers needed to run SealMind, or when the law requires it.</li>
+        </ul>
+      </section>
+
+      <section id="p-contact">
+        <h2>14. Contact</h2>
+        <p>Questions about these terms or your data: <strong>hello@sealmind.tech</strong></p>
+      </section>
+    </div>
+  </div></section>
+</main>
+<script src="assets/sm.js"></script>
+<script src="assets/bg.js"></script>
+<script>
+(() => {
+  const links = [...document.querySelectorAll('#toc a')];
+  const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-30% 0px -60% 0px' });
+  secs.forEach(s => s && io.observe(s));
+})();
+</script>
+</body>
+</html>

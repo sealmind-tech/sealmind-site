@@ -40,7 +40,8 @@ const SM = (() => {
         <div><div class="brand" style="font-size:17px">${logo}<span>SealMind</span></div>
         <p style="margin:12px 0 0;max-width:42ch">Private AI chat and API. Encrypted in your browser, opened only inside a verified GPU enclave.</p>
         <p class="mono small" style="margin:10px 0 0">Prototype · not live yet · hello@sealmind.tech</p></div>
-        <nav>${PAGES.map(([u, l]) => `<a href="${u}">${l}</a>`).join('')}</nav>
+        <div class="fcols"><nav>${PAGES.map(([u, l]) => `<a href="${u}">${l}</a>`).join('')}</nav>
+        <nav><a href="terms.html#t-about">Terms</a><a href="terms.html#u-rules">Acceptable use</a><a href="terms.html#p-see">Privacy</a></nav></div>
       </div>`;
       document.body.append(f);
       const p = document.createElement('div');
