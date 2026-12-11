@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Pricing · SealMind</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/sm.css">
+</head>
+<body data-page="pricing.html">
+<main>
+  <section class="phead"><div class="wrap">
+    <span class="eyebrow rv">Pricing · proposed, not live yet</span>
+    <h1 class="rv d1">Pay for what you send.<br><span class="grad">Nothing else.</span></h1>
+    <p class="lead rv d2">Start free. When you need more, top up an ETH balance and pay per message. No subscription, no card, no account.</p>
+  </div></section>
+
+  <section style="padding-block:20px 0"><div class="wrap plans">
+    <div class="card plan rv"><span class="tag">Free</span><div class="p">$0</div><div class="muted">10 messages a day</div>
+      <ul><li>GPT-OSS and Gemma 4</li><li>Full enclave checks</li><li>No wallet needed</li><li>Resets 00:00 UTC</li></ul>
+      <a class="btn ghost" href="chat.html" style="margin-top:auto">Start chatting</a></div>
+    <div class="card plan hl rv d1"><span class="tag ok">Pay as you go</span><div class="p">from ~$0.0014</div><div class="muted">per message, from your balance</div>
+      <ul><li>All models incl. Kimi K3.1 Pro</li><li>Web chat and API share one balance</li><li>Withdraw unused balance</li><li>Top up with exact ETH amounts</li></ul>
+      <button class="btn pri" id="tp" type="button" style="margin-top:auto">Top up (demo)</button></div>
+    <div class="card plan rv d2"><span class="tag vi">Teams &amp; volume</span><div class="p">Talk to us</div><div class="muted">higher limits</div>
+      <ul><li>Higher rate limits</li><li>Volume pricing</li><li>Help with SDK setup</li></ul>
+      <a class="btn ghost" href="mailto:hello@sealmind.tech" style="margin-top:auto">hello@sealmind.tech</a></div>
+  </div></section>
+
+  <section class="band" style="padding-top:60px"><div class="wrap">
+    <div class="sec-head"><div><h2 class="rv">Model prices</h2><p class="muted rv d1">Per 1M tokens, in USD. Proposed prices, not live yet.</p></div></div>
+    <div class="tbl-wrap rv"><table>
+      <thead><tr><th>MODEL</th><th></th><th class="num">INPUT</th><th class="num">OUTPUT</th><th class="num">≈ PER MESSAGE</th></tr></thead>
+      <tbody id="pt"></tbody></table></div>
+    <p class="muted small" style="margin-top:12px">A message here means about 1,000 tokens in and 500 out. Real costs depend on length.</p>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="card calc rv">
+      <div>
+        <h2 style="font-size:32px">Cost calculator</h2>
+        <div class="field"><label for="cm">Model</label><select id="cm"></select></div>
+        <div class="field"><label for="cn">Messages per day: <b id="cnv">40</b></label><input id="cn" type="range" min="1" max="500" value="40"></div>
+        <div class="field"><label for="cl">Message length: <b id="clv">normal</b></label><input id="cl" type="range" min="1" max="3" value="2"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:center;gap:10px">
+        <div class="muted">Estimated per month</div>
+        <div class="big grad" id="out">$0.00</div>
+        <div class="muted small" id="outd">—</div>
+        <div class="kv" id="outk" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="sec-head"><div><h2 class="rv">How top up works</h2><p class="muted rv d1">Every write follows the same three steps. You approve the exact amount, never more.</p></div></div>
+    <div class="steps">
+      <div class="step rv lit"><div class="n">1</div><h3>Prepare</h3><p>We build the deposit call for the exact amount you chose.</p></div>
+      <div class="step rv d1 lit"><div class="n">2</div><h3>Simulate</h3><p>A dry run shows the result and gas before anything is sent.</p></div>
+      <div class="step rv d2 lit"><div class="n">3</div><h3>You sign</h3><p>Only you approve it, in your own wallet.</p></div>
+      <div class="step rv d3 lit"><div class="n">4</div><h3>Use or withdraw</h3><p>Balance pays for messages. Withdraw what you don't use.</p></div>
+    </div>
+    <p class="muted small rv" style="margin-top:22px">Top ups are public on chain (wallet and amount). Your messages are not.</p>
+  </div></section>
+</main>
+
+<script src="assets/sm.js"></script>
+<script src="assets/bg.js"></script>
+<script>
+(() => {
+  const MARGIN = 3;
+  const M = [
+    ['GPT-OSS', 0.15, 0.60, 'free tier'], ['Gemma 4', 0.40, 1.00, 'free tier'],
+    ['DeepSeek V4.1 Flash', 0.60, 1.45, ''], ['Kimi K3.1 Pro', 4.00, 20.00, 'premium'],
+  ];
+  const per = (i, o, k = 1) => ((1000 * k * i + 500 * k * o) / 1e6) * MARGIN;
+  document.getElementById('pt').innerHTML = M.map(([n, i, o, t]) => `<tr><td><b>${n}</b></td><td>${t ? `<span class="tag ${t === 'premium' ? 'vi' : 'ok'}">${t}</span>` : ''}</td>
+    <td class="num">$${(i * MARGIN).toFixed(2)}</td><td class="num">$${(o * MARGIN).toFixed(2)}</td><td class="num">$${per(i, o).toFixed(4)}</td></tr>`).join('');
+
+  const cm = document.getElementById('cm');
+  cm.innerHTML = M.map(([n], i) => `<option value="${i}">${n}</option>`).join('');
+  const L = { 1: ['short', .4], 2: ['normal', 1], 3: ['long', 3] };
+  let shown = 0;
+  function calc() {
+    const [n, i, o] = M[cm.value], d = +document.getElementById('cn').value, [ln, k] = L[document.getElementById('cl').value];
+    document.getElementById('cnv').textContent = d; document.getElementById('clv').textContent = ln;
+    const pm = per(i, o, k), freeDays = (cm.value < 2) ? Math.min(d, 10) : 0;
+    const month = Math.max(0, d - freeDays) * pm * 30;
+    const from = shown, t0 = performance.now();
+    const f = now => { const q = Math.min(1, (now - t0) / 500); shown = from + (month - from) * q;
+      document.getElementById('out').textContent = '$' + shown.toFixed(2); if (q < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+    document.getElementById('outd').textContent = `${d} messages a day on ${n}` + (freeDays ? `, first ${freeDays} free` : '');
+    document.getElementById('outk').innerHTML = `<span>per message</span><span>$${pm.toFixed(5)}</span><span>paid messages / month</span><span>${(Math.max(0, d - freeDays) * 30).toLocaleString('en-US')}</span><span>≈ in ETH (demo $3,200)</span><span>${(month / 3200).toFixed(5)} ETH</span>`;
+  }
+  ['cm', 'cn', 'cl'].forEach(id => document.getElementById(id).addEventListener('input', calc));
+  calc();
+  document.getElementById('tp').onclick = () => SM.addr ? SM.topup() : SM.wallet();
+})();
+</script>
+</body>
+</html>

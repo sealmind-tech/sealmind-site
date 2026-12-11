@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Proof · SealMind</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/sm.css">
+</head>
+<body data-page="proof.html">
+<main>
+  <section class="phead"><div class="wrap">
+    <span class="eyebrow rv">Proof · public record</span>
+    <h1 class="rv d1">Don't trust us.<br><span class="grad">Check the record.</span></h1>
+    <p class="lead rv d2">Each time a browser verifies an enclave, a short record goes on Robinhood Chain: which model, which code hash, the result and the time. No message content, ever.</p>
+  </div></section>
+
+  <section style="padding-block:20px 10px"><div class="wrap">
+    <div class="grid g4">
+      <div class="card stat rv"><div class="muted small">Checks today (demo)</div><div class="v" data-count="18432">0</div><div class="d">▲ live counter</div></div>
+      <div class="card stat rv d1"><div class="muted small">Passed</div><div class="v" data-count="100" data-suf="%" data-dec="0">0</div><div class="d">0 failed in 24h</div></div>
+      <div class="card stat rv d2"><div class="muted small">Code versions in use</div><div class="v" data-count="4">0</div><div class="d">all in the public log</div></div>
+      <div class="card stat rv d3"><div class="muted small">Last record</div><div class="v mono" id="last" style="font-size:24px">—</div><div class="d">UTC</div></div>
+    </div>
+  </div></section>
+
+  <section class="band" style="padding-top:40px"><div class="wrap">
+    <div class="sec-head">
+      <div><h2 class="rv">Live check log</h2><p class="muted rv d1">New rows appear as checks happen. Click a row for details. Demo data.</p></div>
+      <div class="rv d2" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="pause" type="button">Pause</button>
+        <select id="filter" class="btn ghost sm" style="appearance:none;background:rgba(255,255,255,.03)">
+          <option value="">All models</option><option>GPT-OSS</option><option>Gemma 4</option><option>DeepSeek V4.1 Flash</option><option>Kimi K3.1 Pro</option>
+        </select>
+      </div>
+    </div>
+    <div class="tbl-wrap rv">
+      <table>
+        <thead><tr><th>TIME (UTC)</th><th>MODEL</th><th>HARDWARE</th><th>CODE HASH</th><th>RESULT</th><th>RECORD TX</th></tr></thead>
+        <tbody id="log"></tbody>
+      </table>
+    </div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="sec-head"><div><h2 class="rv">What gets checked</h2><p class="muted rv d1">Your browser runs these before sending a single word.</p></div></div>
+    <div class="grid g2">
+      <div class="card feat rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9z"/></svg></div>
+        <h3>CPU hardware report</h3><p>A signed report from the processor (AMD SEV-SNP or Intel TDX) proves the machine is a real confidential VM, signed by the chip maker's keys.</p></div>
+      <div class="card feat rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 17v3M10 17v3M14 17v3M18 17v3"/></svg></div>
+        <h3>GPU confidential mode</h3><p>The GPU report shows NVIDIA confidential computing is on, so model memory is protected too.</p></div>
+      <div class="card feat rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h9"/></svg></div>
+        <h3>Code hash in a public log</h3><p>The hash of the code running inside must match a build published in a public transparency log (Sigstore). Changed code means a failed check.</p></div>
+      <div class="card feat rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg></div>
+        <h3>Key bound to the enclave</h3><p>The encryption key your message is sealed to is part of the signed report. Only that exact enclave can open it.</p></div>
+    </div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="card rv" style="padding:26px;border-color:rgba(255,181,71,.35)">
+      <h3 style="color:var(--amber)">Honest limits</h3>
+      <p class="muted" style="margin:10px 0 0">Confidential computing reduces risk, it does not remove all of it. Hardware bugs, side channels and stolen tokens are still possible. The record shows what was checked, not a promise that nothing can ever go wrong.</p>
+    </div>
+  </div></section>
+</main>
+
+<aside class="drawer" id="drawer">
+  <button class="btn ghost sm" id="dclose" type="button" style="float:right">Close</button>
+  <h3>Check details</h3>
+  <p class="muted small">Demo record. The real one will link to the Robinhood Chain explorer.</p>
+  <div class="kv" id="dkv" style="margin-top:16px"></div>
+  <h4 class="mono small muted" style="margin:22px 0 10px">STEPS</h4>
+  <ul class="att" id="dsteps"></ul>
+</aside>
+
+<script src="assets/sm.js"></script>
+<script src="assets/bg.js"></script>
+<script>
+(() => {
+  const M = ['GPT-OSS', 'Gemma 4', 'DeepSeek V4.1 Flash', 'Kimi K3.1 Pro'];
+  const HW = ['SEV-SNP + NVIDIA CC', 'TDX + NVIDIA CC', 'SEV-SNP + NVIDIA CC'];
+  const HASH = {}; M.forEach(m => HASH[m] = SM.hex(4));
+  const rows = [];
+  let paused = false, filter = '';
+  const log = document.getElementById('log');
+
+  function make(d) {
+    const m = M[(Math.random() * 4) | 0];
+    return { t: d || new Date(), m, hw: HW[(Math.random() * 3) | 0], h: HASH[m], tx: '0x' + SM.hex(5) + '…' + SM.hex(2), id: SM.hex(8) };
+  }
+  function tr(r, isNew) {
+    const e = document.createElement('tr');
+    if (isNew) e.className = 'new';
+    e.style.cursor = 'pointer';
+    e.innerHTML = `<td class="mono">${r.t.toISOString().slice(11, 19)}</td><td>${r.m}</td><td class="mono small">${r.hw}</td>
+      <td class="mono small">sha256:${r.h}…</td><td><span class="tag ok">verified</span></td><td class="mono small" style="color:var(--violet)">${r.tx}</td>`;
+    e.onclick = () => open(r);
+    return e;
+  }
+  function render() {
+    log.innerHTML = '';
+    rows.filter(r => !filter || r.m === filter).slice(0, 14).forEach(r => log.append(tr(r)));
+  }
+  function add() {
+    if (paused) return;
+    const r = make(); rows.unshift(r); if (rows.length > 60) rows.pop();
+    document.getElementById('last').textContent = r.t.toISOString().slice(11, 19);
+    if (filter && r.m !== filter) return;
+    log.prepend(tr(r, true));
+    while (log.children.length > 14) log.lastChild.remove();
+  }
+  function open(r) {
+    document.getElementById('dkv').innerHTML = `
+      <span>record id</span><span>${r.id}</span><span>time</span><span>${SM.utc(r.t)}</span>
+      <span>model</span><span>${r.m}</span><span>hardware</span><span>${r.hw}</span>
+      <span>code hash</span><span>sha256:${r.h}${SM.hex(12)}</span><span>log entry</span><span>sigstore #${(Math.random() * 9e6 | 0) + 1e6}</span>
+      <span>chain</span><span>Robinhood Chain</span><span>tx</span><span style="color:var(--violet)">${r.tx}</span>
+      <span>content stored</span><span style="color:var(--mint)">none</span>`;
+    const steps = ['CPU report signature valid', 'GPU confidential mode on', 'Code hash found in public log', 'Key bound to this enclave', 'Record written on chain'];
+    const ul = document.getElementById('dsteps');
+    ul.innerHTML = steps.map(s => `<li><span class="st"></span><div>${s}</div></li>`).join('');
+    document.getElementById('drawer').classList.add('open');
+    [...ul.children].forEach((li, i) => { li.className = 'run'; setTimeout(() => li.className = 'ok', 300 + i * 260); });
+  }
+  document.getElementById('dclose').onclick = () => document.getElementById('drawer').classList.remove('open');
+  document.getElementById('pause').onclick = e => { paused = !paused; e.target.textContent = paused ? 'Resume' : 'Pause'; };
+  document.getElementById('filter').onchange = e => { filter = e.target.value; render(); };
+
+  const now = Date.now();
+  for (let i = 0; i < 14; i++) rows.push(make(new Date(now - i * 4200 - Math.random() * 3000)));
+  document.getElementById('last').textContent = rows[0].t.toISOString().slice(11, 19);
+  render();
+  setInterval(add, 2600);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Private AI · SealMind</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/sm.css">
+</head>
+<body class="chatpage" data-page="chat.html">
+
+<div class="chat-app">
+  <aside class="side card" id="side">
+    <button class="btn pri" id="newc" type="button" style="width:100%">+ New private chat</button>
+    <h4>MODEL</h4>
+    <div id="models" style="display:grid;gap:8px"></div>
+    <div class="quota">
+      <div class="mrow"><span>Free today</span><b id="qv" class="mono">10 / 10</b></div>
+      <div class="bar"><i id="qb" style="width:100%"></i></div>
+      <div class="small muted">Resets 00:00 UTC. Then pay per message from your balance.</div>
+    </div>
+    <div class="quota">
+      <div class="mrow"><span>Balance</span><b id="bal" class="mono">— ETH</b></div>
+      <button class="btn ghost sm" id="topb" type="button" style="width:100%;margin-top:10px">Connect wallet to top up</button>
+    </div>
+    <h4>THIS DEVICE</h4>
+    <div class="small muted">Chats live only in this tab. Nothing is saved on our side.</div>
+    <button class="btn ghost sm" id="wipe" type="button">Wipe this chat</button>
+  </aside>
+
+  <section class="main-chat card">
+    <div class="pipe" id="pipe">
+      <div class="node lit" id="nd0"><i></i><span>Your browser</span></div>
+      <div class="wire" id="w1"><div class="pkt" id="k1">sealed</div></div>
+      <div class="node" id="nd1"><i></i><span>Relay</span></div>
+      <div class="wire" id="w2"><div class="pkt" id="k2">sealed</div></div>
+      <div class="node" id="nd2"><i></i><span>GPU enclave</span></div>
+      <button class="btn ghost sm tabs-m" id="sideBtn" type="button" style="margin-left:12px">Models</button>
+      <button class="btn ghost sm tabs-m" id="inspBtn" type="button" style="margin-left:8px">Checks</button>
+    </div>
+
+    <div class="msgs" id="msgs">
+      <div class="empty" id="empty">
+        <div class="orb"></div>
+        <h2 style="font-size:30px">Ask anything, privately.</h2>
+        <p class="muted">Your message is sealed in this browser before it leaves. Only the verified enclave can open it.</p>
+        <div class="sugs">
+          <button type="button">Explain my rental contract in plain words</button>
+          <button type="button">Help me write a hard message to my boss</button>
+          <button type="button">What can the relay actually see?</button>
+          <button type="button">Plan a budget for 2,000 EUR a month</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <form id="form">
+        <textarea id="inp" rows="1" placeholder="Message privately…" aria-label="Message"></textarea>
+        <button class="btn pri sm" id="send" type="submit" aria-label="Send">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Seal &amp; send</button>
+      </form>
+      <div class="hint"><span id="hintL">Enter to send · Shift+Enter new line</span><span>Demo · test data · mock AI</span></div>
+    </div>
+  </section>
+
+  <aside class="insp card" id="insp">
+    <div class="verified" id="ver">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+      <span id="verT">Checking enclave…</span>
+    </div>
+    <h4>ENCLAVE CHECKS (DEMO)</h4>
+    <ul class="att" id="att">
+      <li><span class="st"></span><div>CPU hardware report<small>AMD SEV-SNP / Intel TDX</small></div></li>
+      <li><span class="st"></span><div>GPU confidential mode<small>NVIDIA CC on</small></div></li>
+      <li><span class="st"></span><div>Code hash matches public log<small id="hash">sigstore · —</small></div></li>
+      <li><span class="st"></span><div>Encryption key bound to enclave<small>HPKE · ML-KEM768 + X25519</small></div></li>
+    </ul>
+
+    <h4>PRIVACY METER</h4>
+    <div class="gauge"><svg viewBox="0 0 200 110">
+      <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14" stroke-linecap="round"/>
+      <path id="garc" d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#gg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251" style="transition:stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1)"/>
+      <defs><linearGradient id="gg"><stop offset="0" stop-color="#8f7dff"/><stop offset="1" stop-color="#3cf2c0"/></linearGradient></defs>
+      <text x="100" y="88" text-anchor="middle" style="font:700 30px Syne,sans-serif;fill:#e9eef8" id="gv">0</text>
+      <text x="100" y="106" text-anchor="middle" style="font:11px 'IBM Plex Mono',monospace;fill:#97a3ba">of 100</text>
+    </svg></div>
+    <div class="meter">
+      <div class="mrow"><span>Message content</span><span class="tag ok">sealed</span></div>
+      <div class="mrow"><span>AI answer</span><span class="tag ok">sealed</span></div>
+      <div class="mrow"><span>Chat history</span><span class="tag ok">this device only</span></div>
+      <div class="mrow"><span>Size and time</span><span class="tag warn">visible to relay</span></div>
+      <div class="mrow"><span>Session token</span><span class="tag warn">visible to relay</span></div>
+    </div>
+
+    <h4>LAST MESSAGE</h4>
+    <div class="costbox" id="cost">
+      <div><span>model</span><span id="cM">—</span></div>
+      <div><span>tokens in / out</span><span id="cT">—</span></div>
+      <div><span>cost</span><span id="cC">—</span></div>
+      <div><span>safety check</span><span id="cS">—</span></div>
+      <div><span>sealed bytes</span><span id="cB">—</span></div>
+    </div>
+  </aside>
+</div>
+
+<script src="assets/sm.js"></script>
+<script src="assets/bg.js"></script>
+<script src="assets/chat.js"></script>
+</body>
+</html>
