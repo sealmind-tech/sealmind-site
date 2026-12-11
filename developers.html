@@ -119,11 +119,10 @@ curl https://api.sealmind.tech/v1/chat/completions \\
   pre.innerHTML = S.js;
   bar.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.classList.contains('cp')) return SM.copy(pre.textContent, b);
+    if (b.classList.contains('cp')) { const t = document.createElement('div'); t.innerHTML = S[cur]; return SM.copy(t.textContent, b); }
     cur = b.dataset.t; bar.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b));
-    pre.style.opacity = 0; setTimeout(() => { pre.innerHTML = S[cur]; pre.style.opacity = 1; }, 150);
+    SM.type(pre, S[cur]);
   };
-  pre.style.transition = 'opacity .15s';
 
   let n = 0;
   async function makeKey() {

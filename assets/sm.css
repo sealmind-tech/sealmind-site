@@ -509,3 +509,17 @@ header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(5,7
 .orbs i:nth-child(3){--oc:rgba(17,128,106,.35)}
 #bg{will-change:transform;transform:translateZ(0)}
 .stats .card::before{animation-duration:8s}
+
+/* ---- alive boxes ---- */
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.lv.fl.vis{animation:bob var(--fd,7s) ease-in-out var(--fo,0s) infinite}
+.lv{transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .6s,box-shadow .6s,opacity .8s cubic-bezier(.2,.7,.2,1)}
+.lv.rv{transition:transform .8s cubic-bezier(.2,.7,.2,1),border-color .6s,box-shadow .6s,opacity .8s cubic-bezier(.2,.7,.2,1)}
+.lv:hover{border-color:rgba(60,242,192,.38);box-shadow:0 22px 50px -26px rgba(60,242,192,.45);
+  background-image:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),rgba(60,242,192,.10),transparent 65%)}
+.lv:hover,.lv.rv.in:hover{transition:transform .18s ease-out,border-color .3s,box-shadow .3s}
+.lv.glow{border-color:rgba(143,125,255,.45);box-shadow:0 0 0 1px rgba(143,125,255,.18),0 18px 46px -24px rgba(143,125,255,.55)}
+.faq details p{overflow:hidden}
+@media (prefers-reduced-motion: reduce){.lv.fl.vis{animation:none}}
+.tcaret{display:inline-block;width:8px;height:1.1em;vertical-align:-2px;margin-left:1px;background:var(--mint);animation:blink 1s steps(2) infinite}
+.tcaret.done{opacity:.8}

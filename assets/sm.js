@@ -168,6 +168,99 @@ const SM = (() => {
     };
   }
 
+  // boxes feel alive: gentle float, mouse light + tilt, one box glows at a time, smooth FAQ
+  let aliveOn = false;
+  function alive() {
+    if (aliveOn) return; aliveOn = true;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const chat = document.body.classList.contains('chatpage');
+    const boxes = [...document.querySelectorAll('.card, .faq details')];
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    boxes.forEach((b, i) => {
+      b.classList.add('lv');
+      if (!chat && !reduce && b.offsetHeight < 520) {
+        b.classList.add('fl');
+        b.style.setProperty('--fd', (6 + (i * 1.7) % 4).toFixed(1) + 's');
+        b.style.setProperty('--fo', (-(i * 1.3) % 6).toFixed(1) + 's');
+      }
+      if (!fine) return;
+      const tilt = !chat && !reduce && b.offsetWidth < 640 && b.offsetHeight < 520;
+      b.addEventListener('pointermove', e => {
+        const r = b.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        b.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+        b.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        if (tilt) b.style.transform = `perspective(900px) rotateX(${((.5 - py) * 5).toFixed(2)}deg) rotateY(${((px - .5) * 6).toFixed(2)}deg) translateY(-4px)`;
+      });
+      b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+    });
+    // pause floating for boxes off screen
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('vis', e.isIntersecting)), { rootMargin: '80px' });
+      boxes.forEach(b => io.observe(b));
+    } else boxes.forEach(b => b.classList.add('vis'));
+    // one visible box softly glows, then the next
+    if (!reduce && !chat) setInterval(() => {
+      if (document.hidden) return;
+      const vis = boxes.filter(b => b.classList.contains('vis') && !b.matches(':hover'));
+      document.querySelectorAll('.lv.glow').forEach(b => b.classList.remove('glow'));
+      if (vis.length) vis[Math.floor(Math.random() * vis.length)].classList.add('glow');
+    }, 2200);
+    // smooth open/close for FAQ
+    document.querySelectorAll('.faq details').forEach(d => {
+      const sum = d.querySelector('summary'), body = d.querySelector('p');
+      if (!sum || !body || reduce) return;
+      sum.addEventListener('click', e => {
+        e.preventDefault();
+        if (d.open) {
+          const a = body.animate([{ height: body.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 260, easing: 'ease' });
+          d.classList.add('closing');
+          a.onfinish = () => { d.open = false; d.classList.remove('closing'); };
+        } else {
+          d.open = true;
+          const h = body.offsetHeight;
+          body.animate([{ height: '0px', opacity: 0, transform: 'translateY(-6px)' }, { height: h + 'px', opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
+        }
+      });
+    });
+  }
+
+  // typewriter for code boxes: keeps colours, fixed height so the page doesn't jump
+  function type(pre, html, speed) {
+    if (html == null) html = pre.dataset.full || pre.innerHTML;
+    pre.dataset.full = html;
+    const tok = (pre._tok || 0) + 1; pre._tok = tok;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { pre.innerHTML = html; return; }
+    pre.style.minHeight = '';
+    pre.innerHTML = html;
+    pre.style.minHeight = pre.offsetHeight + 'px';
+    const texts = [];
+    const walk = n => n.childNodes.forEach(c => c.nodeType === 3 ? (texts.push([c, c.nodeValue]), c.nodeValue = '') : walk(c));
+    walk(pre);
+    const caret = document.createElement('i'); caret.className = 'tcaret';
+    let ti = 0, ci = 0;
+    const step = () => {
+      if (pre._tok !== tok) return;
+      if (ti >= texts.length) { caret.classList.add('done'); return; }
+      const [node, full] = texts[ti];
+      const ch = full[ci];
+      node.nodeValue = full.slice(0, ++ci);
+      node.parentNode.insertBefore(caret, node.nextSibling);
+      if (ci >= full.length) { ti++; ci = 0; }
+      const d = ch === '\n' ? 90 : ch === ' ' ? 12 : (speed || 9) + Math.random() * 14;
+      setTimeout(step, d);
+    };
+    step();
+  }
+  let typed = false;
+  function typeOnView() {
+    if (typed) return; typed = true;
+    const pres = [...document.querySelectorAll('.code pre')].filter(p => p.textContent.trim());
+    if (!('IntersectionObserver' in window)) return;
+    pres.forEach(p => { p.dataset.full = p.innerHTML; p.style.minHeight = p.offsetHeight + 'px'; p.innerHTML = ''; });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); type(e.target); } }), { threshold: .25 });
+    pres.forEach(p => io.observe(p));
+  }
+
   function copy(text, btn) {
     const done = () => { if (btn) { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = o, 1400); } };
     try { navigator.clipboard.writeText(text).then(done, () => toast('Copy failed, select the text instead')); }
@@ -176,8 +269,8 @@ const SM = (() => {
 
   shell();
   transitions();
-  addEventListener('DOMContentLoaded', () => { reveal(); counters(); });
-  if (document.readyState !== 'loading') { reveal(); counters(); }
+  addEventListener('DOMContentLoaded', () => { reveal(); counters(); alive(); typeOnView(); });
+  if (document.readyState !== 'loading') { reveal(); counters(); alive(); typeOnView(); }
 
-  return { toast, hex, sleep, utc, modal, wallet, topup, copy, get addr() { return wallet_addr; } };
+  return { type, toast, hex, sleep, utc, modal, wallet, topup, copy, get addr() { return wallet_addr; } };
 })();
