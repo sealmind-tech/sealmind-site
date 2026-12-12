@@ -1,4 +1,4 @@
-// SealMind Private AI. Closed test (invite only), free tier only. Paid plans are not live yet.
+// SealMind Private AI. Free messages each day (captcha or invite), then credits paid in USDC on Arbitrum.
 // Real flow: this browser verifies the enclave, seals the message to the attested model key,
 // sends it through the SealMind relay to NEAR AI Cloud, opens the answer here and checks
 // the enclave's signature on it. See assets/near.js.
@@ -14,16 +14,27 @@
     { id: 'Qwen/Qwen3-VL-30B-A3B-Instruct', name: 'Qwen3-VL 30B', note: 'light · short chats', inp: 0.15, out: 0.55 },
   ];
   const SYSTEM = 'You are SealMind, a helpful private assistant. Answer clearly and briefly. Do not claim to know anything about the user beyond this chat.';
-  let model = MODELS[0], free = 10, max = 10, busy = false, history = [], ctl = null;
+  let model = MODELS[0], free = 10, max = 10, credits = null, busy = false, history = [], ctl = null;
+  let H = { mode: 'closed', captcha: false, turnstileSiteKey: null, payments: null, freeDaily: 10 }; // from relay /health
   const checked = new Map(); // model id -> summary
 
   const store = {
     get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} },
   };
-  const today = new Date().toISOString().slice(0, 10);
-  try { const q = JSON.parse(localStorage.getItem('sm_q') || '{}'); if (q.max > 0) max = free = q.max; if (q.d === today) free = Math.min(q.n, max); } catch {}
-  const saveQ = () => { try { localStorage.setItem('sm_q', JSON.stringify({ d: today, n: free, max })); } catch {} };
+  const ls = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
+  };
+  // Credit key: made here, kept on this device. The relay only uses it to compute the account
+  // id (a hash) and does not store it. Losing it means losing the credits on it.
+  const b64u = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  let ckey = ls.get('sm_ck');
+  if (!/^[A-Za-z0-9_-]{43}$/.test(ckey || '')) { ckey = b64u(crypto.getRandomValues(new Uint8Array(32))); ls.set('sm_ck', ckey); }
+  async function acctId(k) {
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sealmind-acct:' + k)));
+    return [...h.slice(0, 16)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
 
   let token = null, tokenExp = 0, ai = null;
   try { const t = JSON.parse(store.get('sm_tok') || 'null'); if (t && t.exp > Date.now() + 60e3) { token = t.token; tokenExp = t.exp; } } catch {}
@@ -43,6 +54,21 @@
   function renderQuota() {
     $('qv').textContent = Math.max(0, free) + ' / ' + max;
     $('qb').style.width = (Math.max(0, Math.min(free, max)) / max * 100) + '%';
+    const on = !!H.payments;
+    $('cv').textContent = credits == null ? '—' : '$' + (credits / 1e6).toFixed(credits > 0 && credits < 1e5 ? 4 : 2);
+    $('cTag').hidden = on; $('addc').disabled = !on;
+    $('cN').textContent = on ? 'Pay with ETH or USDC on ' + NETS().length + ' networks. Used after your free messages.' : 'Paid credits are not live yet.';
+  }
+  async function refresh() {
+    if (!token) return;
+    try {
+      const r = await fetch(RELAY + '/credits', { headers: { Authorization: 'Bearer ' + token } });
+      if (!r.ok) return;
+      const j = await r.json();
+      if (j.freeDaily > 0) max = j.freeDaily;
+      free = j.freeLeft; credits = j.credits; renderQuota();
+      return j;
+    } catch {}
   }
   function setGauge(v) {
     $('garc').style.strokeDashoffset = 251 - 251 * v / 100;
@@ -129,45 +155,238 @@
     }
   }
 
-  // ---------- invite / session ----------
-  async function session(invite) {
-    const r = await fetch(RELAY + '/session', { method: 'POST', headers: invite ? { 'X-Invite': invite } : {} });
+  // ---------- start / session (captcha in open mode, invite in closed mode) ----------
+  async function session(o = {}) {
+    const h = { 'X-Credit-Key': ckey };
+    if (o.invite) h['X-Invite'] = o.invite;
+    if (o.captcha) h['X-Turnstile'] = o.captcha;
+    const r = await fetch(RELAY + '/session', { method: 'POST', headers: h });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.error || 'session_failed'), { code: j.error, status: r.status });
     token = j.token; tokenExp = Date.now() + j.ttl * 1000;
     store.set('sm_tok', JSON.stringify({ token, exp: tokenExp }));
-    // The daily limit comes from the relay. The count shown here is only a local estimate;
-    // the relay decides (429 when used up), so a raised limit works without clearing the browser.
-    const n = Number(j.freeDaily);
-    if (n > 0 && n !== max) { free = Math.max(0, free + n - max); max = n; saveQ(); renderQuota(); }
+    if (j.freeDaily > 0) max = j.freeDaily;
+    if (j.freeLeft != null) free = j.freeLeft;
+    credits = j.credits; renderQuota();
     ai = null; // new token → new client (keeps verification cheap: cache is per client)
     return token;
   }
-  function askInvite() {
+  let tsLoad = null, tsId = null;
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve();
+    if (!tsLoad) tsLoad = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      sc.async = true; sc.onload = res; sc.onerror = () => { tsLoad = null; rej(new Error('captcha_load')); };
+      document.head.append(sc);
+    });
+    return tsLoad;
+  }
+  const failText = err => err.code === 'invite_required' ? 'That code did not work.' : err.code === 'captcha_required' ? 'The check did not pass. Try again.'
+    : err.status === 451 ? 'Not available in your region.' : 'Could not reach the relay. Try again.';
+  function askStart() {
+    const open = H.mode === 'open' && H.captcha && H.turnstileSiteKey;
     return new Promise(res => {
-      $('inv').hidden = false; $('invIn').focus();
+      const done = ok => { $('inv').hidden = true; res(ok); };
+      $('inv').hidden = false; $('invE').textContent = '';
+      $('invH').textContent = open ? 'Quick check' : 'Invite code';
+      $('invP').textContent = open ? 'One quick check that you are a person, then you can chat. No account, no email.'
+        : 'SealMind is in a closed test. Enter your invite code to start. It stays in this tab only.';
+      $('invCodeW').hidden = open; $('invB').hidden = open; $('ts').hidden = !open; $('invAlt').hidden = !open;
+      $('invAlt').onclick = () => { $('invCodeW').hidden = false; $('invB').hidden = false; $('invAlt').hidden = true; $('invIn').focus(); };
+      if (open) {
+        loadTurnstile().then(() => {
+          const cb = async tok => {
+            $('invE').textContent = '';
+            try { await session({ captcha: tok }); done(true); verify(); }
+            catch (err) { $('invE').textContent = failText(err); try { window.turnstile.reset(tsId); } catch {} }
+          };
+          if (tsId != null) { try { window.turnstile.remove(tsId); } catch {} }
+          tsId = window.turnstile.render('#ts', { sitekey: H.turnstileSiteKey, theme: 'dark', callback: cb,
+            'error-callback': () => { $('invE').textContent = 'The check could not load. Refresh the page and try again.'; } });
+        }, () => { $('invE').textContent = 'The check could not load. Turn off blockers for this page and refresh.'; });
+      } else $('invIn').focus();
       $('invF').onsubmit = async e => {
         e.preventDefault();
         const v = $('invIn').value.trim(); if (!v) return;
         $('invB').disabled = true; $('invE').textContent = '';
-        try { await session(v); store.set('sm_inv', v); $('inv').hidden = true; await verify(); res(true); }
-        catch (err) { $('invE').textContent = err.code === 'invite_required' ? 'That code did not work.' : err.status === 451 ? 'Not available in your region.' : 'Could not reach the relay. Try again.'; }
+        try { await session({ invite: v }); store.set('sm_inv', v); done(true); await verify(); }
+        catch (err) { $('invE').textContent = failText(err); }
         finally { $('invB').disabled = false; }
       };
-      $('invX').onclick = () => { $('inv').hidden = true; res(false); };
+      $('invX').onclick = () => done(false);
     });
   }
   async function ensureSession() {
     if (token && tokenExp > Date.now() + 60e3) return true;
     const inv = store.get('sm_inv');
-    if (inv) { try { await session(inv); await verify(); return true; } catch {} }
-    return askInvite();
+    if (inv) { try { await session({ invite: inv }); await verify(); return true; } catch {} }
+    return askStart();
   }
+
+  // ---------- credits: USDC on Arbitrum, from the user's own wallet ----------
+  // Ways to pay: networks and tokens come from the relay (/health). Robinhood Chain ETH first.
+  const NETS = () => H.payments?.networks || [];
+  const net = id => NETS().find(n => n.id === id) || { id, name: 'chain ' + id, tokens: [], explorer: '', rpc: '' };
+  const chainParams = id => { const n = net(id); return { chainId: '0x' + id.toString(16), chainName: n.name, nativeCurrency: id === 137 ? { name: 'POL', symbol: 'POL', decimals: 18 } : { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: [n.rpc], blockExplorerUrls: [n.explorer] }; };
+  const word = a => a.toLowerCase().replace(/^0x/, '').padStart(64, '0');
+  const fmtUsd = m => '$' + (m / 1e6).toFixed(2);
+  let payAmt = 5, payOpt = null, payState = null; // { from, tx } after the check
+  function paySteps(i, bad) {
+    [...$('paySt').children].forEach((li, k) => { li.className = k < i ? 'ok' : k === i ? (bad ? 'bad' : 'run') : ''; });
+  }
+  function renderAmts() {
+    const P = H.payments;
+    $('amts').innerHTML = [1, 5, 10, 20].filter(v => v >= P.min && v <= P.max)
+      .map(v => `<button type="button" class="${v === payAmt ? 'on' : ''}" data-v="${v}">$${v}</button>`).join('');
+    if (!payOpt || !net(payOpt.chain).tokens.includes(payOpt.tok)) { const n0 = NETS()[0]; payOpt = { chain: n0.id, tok: n0.tokens[0] }; }
+    const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    $('nets').innerHTML = NETS().map(n => `<button type="button" class="${n.id === payOpt.chain ? 'on' : ''}" data-c="${n.id}">${esc(n.name)}</button>`).join('');
+    $('tok').innerHTML = net(payOpt.chain).tokens.map(t => `<button type="button" class="${t === payOpt.tok ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+    $('pAmt').textContent = payOpt.tok === 'USDC' ? payAmt + ' USDC' : '$' + payAmt + ' in ETH';
+    $('pNet').textContent = net(payOpt.chain).name;
+  }
+  $('nets').onclick = e => {
+    const b = e.target.closest('button'); if (!b || payState?.sent || claiming) return;
+    const n = net(Number(b.dataset.c)); payOpt = { chain: n.id, tok: n.tokens.includes(payOpt.tok) ? payOpt.tok : n.tokens[0] };
+    payState = null; paySteps(-1); renderAmts(); $('payB').textContent = 'Connect wallet and check';
+  };
+  $('tok').onclick = e => {
+    const b = e.target.closest('button'); if (!b || payState?.sent || claiming) return;
+    payOpt = { ...payOpt, tok: b.dataset.t }; payState = null; paySteps(-1); renderAmts(); $('payB').textContent = 'Connect wallet and check';
+  };
+  function openPay() {
+    if (!H.payments) return;
+    const P = H.payments;
+    $('pay').hidden = false; $('payE').textContent = ''; $('payE').classList.remove('good'); payState = null; paySteps(-1);
+    $('pTo').textContent = P.to.slice(0, 8) + '…' + P.to.slice(-6); $('pTo').title = P.to;
+    $('pFrom').textContent = '—';
+    renderAmts();
+    $('payB').textContent = 'Connect wallet and check'; $('payB').disabled = false;
+    const pend = ls.get('sm_pay');
+    if (pend) { let p2; try { p2 = JSON.parse(pend); } catch { p2 = { hash: pend, chain: 42161 }; } claimLoop(p2.hash, p2.chain); }
+  }
+  $('amts').onclick = e => {
+    const b = e.target.closest('button'); if (!b || payState?.sent || claiming) return;
+    payAmt = Number(b.dataset.v); payState = null; paySteps(-1); renderAmts();
+    $('payB').textContent = 'Connect wallet and check';
+  };
+  async function checkPay() {
+    const P = H.payments, eth = window.ethereum;
+    if (!eth) throw new Error('No wallet found in this browser. Install a browser wallet, or open this page inside your wallet app.');
+    paySteps(0);
+    const [from] = await eth.request({ method: 'eth_requestAccounts' });
+    const cp = chainParams(payOpt.chain);
+    if (parseInt(await eth.request({ method: 'eth_chainId' }), 16) !== payOpt.chain) {
+      try { await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: cp.chainId }] }); }
+      catch (e) { if (e && (e.code === 4902 || e?.data?.originalError?.code === 4902)) await eth.request({ method: 'wallet_addEthereumChain', params: [cp] }); else throw e; }
+      if (parseInt(await eth.request({ method: 'eth_chainId' }), 16) !== payOpt.chain) throw new Error('Switch your wallet to ' + cp.chainName + ' and try again.');
+    }
+    $('pFrom').textContent = from.slice(0, 6) + '…' + from.slice(-4);
+    paySteps(1);
+    const acct = await acctId(ckey);
+    if (payOpt.tok === 'ETH') {
+      // ETH straight to SealMind, with your account id as the transaction data
+      const pr = await fetch(RELAY + '/price').then(r => r.json());
+      if (!(pr.ethUsd > 0)) throw new Error('Could not get the ETH price. Try again in a minute.');
+      const wei = BigInt(Math.ceil(payAmt / pr.ethUsd * 1e18 / 1e9)) * 10n ** 9n;
+      const tx = { from, to: P.to, value: '0x' + wei.toString(16), data: '0x' + acct };
+      const gas = await eth.request({ method: 'eth_estimateGas', params: [tx] }); // simulate
+      const gp = BigInt(await eth.request({ method: 'eth_gasPrice' }));
+      const bal = BigInt(await eth.request({ method: 'eth_getBalance', params: [from, 'latest'] }));
+      if (bal < wei + BigInt(gas) * gp * 2n) throw new Error(`Not enough ETH on ${cp.chainName}. You need about ${(Number(wei) / 1e18).toFixed(5)} ETH plus a small network fee.`);
+      payState = { from, tx: { ...tx, gas } };
+      $('pAmt').textContent = (Number(wei) / 1e18).toFixed(6) + ' ETH (≈ $' + payAmt + ')';
+      paySteps(2); $('payB').textContent = `Sign: send ${(Number(wei) / 1e18).toFixed(5)} ETH`;
+      return;
+    }
+    const units = BigInt(Math.round(payAmt * 1e6));
+    // transfer(to, amount) + your account id at the end, so only your credit key can claim it
+    const data = '0xa9059cbb' + word(P.to) + units.toString(16).padStart(64, '0') + acct;
+    const bal = BigInt(await eth.request({ method: 'eth_call', params: [{ to: net(payOpt.chain).usdc, data: '0x70a08231' + word(from) }, 'latest'] }));
+    if (bal < units) throw new Error(`This wallet has ${fmtUsd(Number(bal))} USDC on ${cp.chainName}. You need ${fmtUsd(Number(units))}.`);
+    await eth.request({ method: 'eth_call', params: [{ from, to: net(payOpt.chain).usdc, data }, 'latest'] }); // simulate
+    const gas = await eth.request({ method: 'eth_estimateGas', params: [{ from, to: net(payOpt.chain).usdc, data }] });
+    payState = { from, tx: { from, to: net(payOpt.chain).usdc, data, value: '0x0', gas } };
+    paySteps(2);
+    $('payB').textContent = `Sign: send ${payAmt} USDC`;
+  }
+  async function sendPay() {
+    const eth = window.ethereum;
+    const hash = await eth.request({ method: 'eth_sendTransaction', params: [payState.tx] });
+    payState.sent = true; ls.set('sm_pay', JSON.stringify({ hash, chain: payOpt.chain }));
+    claimLoop(hash, payOpt.chain);
+  }
+  let claiming = null;
+  async function claimLoop(hash, chain = 42161) {
+    if (claiming === hash) return; claiming = hash;
+    paySteps(3); $('payB').disabled = true; $('payB').textContent = 'Waiting for the network…';
+    const a = document.createElement('a'); a.href = net(chain).explorer + '/tx/' + hash; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'View the transaction';
+    $('payE').replaceChildren('Sent. ', a);
+    if (!(await ensureSession())) { claiming = null; $('payB').disabled = false; $('payB').textContent = 'Check again'; payState = { retry: hash, chain }; return; }
+    for (let i = 0; i < 60 && claiming === hash; i++) {
+      try {
+        const r = await fetch(RELAY + '/credits/claim', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ tx: hash, chain }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok || j.error === 'already_added') {
+          ls.set('sm_pay', null); claiming = null; if (j.credits != null) credits = j.credits; renderQuota();
+          paySteps(4); $('payB').textContent = 'Done';
+          $('payE').classList.add('good'); $('payE').textContent = r.ok ? `Added ${fmtUsd(j.added)}. New balance ${fmtUsd(j.credits)}.` : 'Already added.';
+          payState = null;
+          SM.toast('Credits added'); payState = { closed: true }; $('payB').disabled = false;
+          return;
+        }
+        if (r.status === 401) { token = null; if (!(await ensureSession())) break; continue; }
+        if (r.status !== 202 && r.status !== 502 && r.status !== 429) {
+          ls.set('sm_pay', null); claiming = null; paySteps(3, true);
+          $('payE').textContent = 'This payment could not be added (' + (j.error || r.status) + '). Keep the transaction link and contact us.';
+          $('payB').textContent = 'Close'; $('payB').disabled = false; payState = { closed: true };
+          return;
+        }
+      } catch {}
+      await new Promise(r => setTimeout(r, 5000));
+    }
+    if (claiming === hash) { claiming = null; $('payB').textContent = 'Check again'; $('payB').disabled = false; payState = { retry: hash, chain }; }
+  }
+  $('payB').onclick = async () => {
+    if (payState?.closed) { $('pay').hidden = true; return; }
+    if (payState?.retry) return claimLoop(payState.retry, payState.chain);
+    $('payE').textContent = '';
+    $('payB').disabled = true;
+    try { if (!payState) await checkPay(); else await sendPay(); }
+    catch (e) {
+      paySteps([...$('paySt').children].findIndex(li => li.className === 'run'), true);
+      $('payE').textContent = e?.code === 4001 ? 'You cancelled in the wallet. Nothing was sent.' : String(e?.message || 'Something went wrong. Nothing was sent.').slice(0, 220);
+      payState = null; $('payB').textContent = 'Try again';
+    } finally { if (!payState?.sent && !claiming) $('payB').disabled = false; }
+  };
+  $('payX').onclick = () => { $('pay').hidden = true; };
+  $('addc').onclick = openPay;
+  $('ckeyB').onclick = () => {
+    SM.modal(`<h3>Your credit key</h3>
+      <p class="muted small">Your credits belong to this key, not to an account. It is kept only on this device. Save it somewhere safe to use your credits on another device or after clearing the browser. Anyone with the key can use the credits.</p>
+      <div class="kv"><input id="ckShow" type="password" readonly aria-label="Credit key"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px"><button class="btn ghost sm" id="ckReveal" type="button">Show</button><button class="btn ghost sm" id="ckCopy" type="button">Copy</button></div>
+      <h4 style="margin:0 0 6px">Use a saved key</h4>
+      <div class="kv"><input id="ckIn" autocomplete="off" spellcheck="false" placeholder="Paste a saved credit key" aria-label="Saved credit key"></div>
+      <div class="small" id="ckE" style="color:#ff8a8a;min-height:1em;margin-top:6px"></div>
+      <button class="btn pri sm" id="ckUse" type="button">Use this key</button>`);
+    $('ckShow').value = ckey;
+    $('ckReveal').onclick = () => { const i = $('ckShow'); i.type = i.type === 'password' ? 'text' : 'password'; $('ckReveal').textContent = i.type === 'password' ? 'Show' : 'Hide'; };
+    $('ckCopy').onclick = () => SM.copy(ckey, $('ckCopy'));
+    $('ckUse').onclick = async () => {
+      const v = $('ckIn').value.trim();
+      if (!/^[A-Za-z0-9_-]{43}$/.test(v)) { $('ckE').textContent = 'That is not a credit key (43 letters and numbers).'; return; }
+      ckey = v; ls.set('sm_ck', v); token = null; store.set('sm_tok', null); ai = null; credits = null; renderQuota();
+      $('ckE').style.color = '#7be3b4'; $('ckE').textContent = 'Saved. Your balance shows after your next message.';
+    };
+  };
 
   // ---------- send ----------
   function errText(e) {
     const s = e?.status;
-    if (s === 429) return 'Free messages for today are used up. They reset at 00:00 UTC.';
+    if (s === 429) return free > 0 ? 'Free messages are paused for today (daily budget reached). They come back at 00:00 UTC.' + (H.payments ? ' Credits still work.' : '')
+      : 'Free messages for today are used up. They reset at 00:00 UTC.' + (H.payments ? ' Add credits to keep going.' : '');
     if (s === 401) return 'Session expired. Send again to continue.';
     if (s === 451) return 'SealMind is not available in your region.';
     if (s === 503) return 'SealMind is paused for maintenance. Try again later.';
@@ -211,7 +430,7 @@
       });
       if (first) setMeta(me, tag('sealed · E2EE v4', 'ok'));
       history.push({ role: 'assistant', content: (r.text || '').trim() });
-      free = Math.max(0, free - 1); saveQ(); renderQuota();
+      const before = credits;
       const secs = ((performance.now() - t0) / 1000).toFixed(1);
       setMeta(aiMsg, tag('opened on your device', 'ok'), tag(model.name), tag('checking signature…', 'vi'));
       $('cM').textContent = model.name;
@@ -229,13 +448,20 @@
         setMeta(aiMsg, tag('opened on your device', 'ok'), tag(model.name), tag('signature check failed', 'warn'));
         $('cS').textContent = 'failed';
       }
+      // free count and credits come from the relay (it decides; this page only shows)
+      const j = await refresh();
+      if (j && before != null && j.credits != null && j.credits < before) {
+        const pt = tag('paid $' + ((before - j.credits) / 1e6).toFixed(4)); pt.classList.add('in');
+        aiMsg.querySelector('.meta').append(pt);
+        $('cC').textContent = 'credits · charged $' + ((before - j.credits) / 1e6).toFixed(4);
+      }
     } catch (e) {
       history.pop();
       aiMsg.querySelector('.bub').textContent = errText(e);
       setMeta(aiMsg, tag('not sent', 'warn'));
       setMeta(me, tag('not sent', 'warn'));
       if (e?.status === 401) { token = null; store.set('sm_tok', null); ai = null; }
-      if (e?.status === 429) { free = 0; saveQ(); renderQuota(); }
+      if (e?.status === 429) { await refresh(); aiMsg.querySelector('.bub').textContent = errText(e); }
     } finally {
       aiMsg.classList.remove('think'); aiMsg.querySelector('.bub').classList.remove('stream');
       $('pipe').classList.remove('busy');
@@ -269,6 +495,12 @@
   $('inspBtn').onclick = () => { $('insp').classList.toggle('show'); $('side').classList.remove('show'); };
 
   renderModels(); renderQuota();
+  // Relay settings: open/closed, captcha site key, payments (USDC on Arbitrum), daily free count.
+  fetch(RELAY + '/health').then(r => r.json()).then(j => {
+    H = { ...H, ...j };
+    if (j.freeDaily > 0 && !token) { max = j.freeDaily; free = Math.min(free, max) || max; }
+    renderQuota(); if (token) refresh();
+  }).catch(() => {});
   if (!window.SMNear) { rows('bad'); $('verT').textContent = 'Could not load the secure client.'; return; }
   verify();
 })();

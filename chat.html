@@ -19,6 +19,26 @@
 .inv form{width:min(420px,100%);display:grid;gap:12px;padding:24px}
 .inv input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:inherit;font:15px var(--mono)}
 .inv .err{color:#ff8a8a;font-size:13px;min-height:1em}
+.inv .err a{color:#7be3b4}
+.inv .err.good{color:#7be3b4}
+.inv .payc{width:min(460px,100%);display:grid;gap:12px;padding:24px;max-height:calc(100vh - 32px);overflow:auto}
+.ts{min-height:65px;display:grid;place-items:center}
+.lnk{background:none;border:0;color:var(--muted,#9aa4b2);text-decoration:underline;cursor:pointer;padding:0;font:inherit}
+.crow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#cred .mrow{gap:8px}
+#cred .mrow b{margin-left:auto}
+#cred .mrow .tag[hidden]{display:none}
+.amts{display:flex;gap:8px;flex-wrap:wrap}
+.amts button{flex:1;min-width:64px;padding:10px 0;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;font:600 15px var(--mono);cursor:pointer}
+.amts.nets button{flex:0 1 auto;font-size:12px;padding:7px 12px;min-width:0}
+.amts.tok button{font-size:13px;padding:7px 0}
+.amts button.on{border-color:#2ee6b6;background:rgba(46,230,182,.12);color:#2ee6b6}
+.pkv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+.pkv dt{color:var(--muted,#9aa4b2)}.pkv dd{margin:0;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.psteps{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;color:var(--muted,#9aa4b2)}
+.psteps li.run{color:#fff}.psteps li.run::marker{content:'◌  '}
+.psteps li.ok{color:#7be3b4}.psteps li.ok::marker{content:'✓  '}
+.psteps li.bad{color:#ff8a8a}.psteps li.bad::marker{content:'✕  '}
 
 /* ---- motion: small things that make the chat feel alive ---- */
 .meta .tag.in{animation:tagin .42s cubic-bezier(.2,.8,.2,1) both}
@@ -77,9 +97,10 @@
       <div class="bar"><i id="qb" style="width:100%"></i></div>
       <div class="small muted">Resets 00:00 UTC.</div>
     </div>
-    <div class="quota">
-      <div class="mrow"><span>Paid plans</span><span class="tag warn">not live yet</span></div>
-      <div class="small muted" style="margin-top:6px">Closed test: invite only, free messages only.</div>
+    <div class="quota" id="cred">
+      <div class="mrow"><span>Credits</span><b id="cv" class="mono">—</b><span class="tag warn" id="cTag">not live yet</span></div>
+      <div class="small muted" id="cN" style="margin-top:6px">Paid credits are not live yet.</div>
+      <div class="crow"><button class="btn pri sm" id="addc" type="button" disabled>Add credits</button><button class="btn ghost sm" id="ckeyB" type="button">Credit key</button></div>
     </div>
     <h4>THIS DEVICE</h4>
     <div class="small muted">Chats live only in this tab. Nothing is saved on our side.</div>
@@ -165,12 +186,33 @@
 
 <div class="inv" id="inv" hidden>
   <form class="card" id="invF">
-    <h3 style="margin:0">Invite code</h3>
-    <p class="muted small" style="margin:0">SealMind is in a closed test. Enter your invite code to start. It stays in this tab only.</p>
-    <input id="invIn" autocomplete="off" spellcheck="false" aria-label="Invite code" maxlength="200">
+    <h3 style="margin:0" id="invH">Invite code</h3>
+    <p class="muted small" style="margin:0" id="invP">SealMind is in a closed test. Enter your invite code to start. It stays in this tab only.</p>
+    <div id="ts" class="ts" hidden></div>
+    <div id="invCodeW"><input id="invIn" autocomplete="off" spellcheck="false" aria-label="Invite code" maxlength="200" placeholder="Invite code"></div>
     <div class="err" id="invE"></div>
-    <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost sm" type="button" id="invX">Cancel</button><button class="btn pri sm" id="invB" type="submit">Start</button></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;align-items:center"><button class="lnk small" type="button" id="invAlt" hidden>I have an invite code</button><span style="flex:1"></span><button class="btn ghost sm" type="button" id="invX">Cancel</button><button class="btn pri sm" id="invB" type="submit">Start</button></div>
   </form>
+</div>
+
+<div class="inv" id="pay" hidden>
+  <div class="card payc" role="dialog" aria-labelledby="payH">
+    <h3 style="margin:0" id="payH">Add credits</h3>
+    <p class="muted small" style="margin:0">ETH or USDC from your own wallet, on the network you like. Credits are in dollars, tied to your credit key on this device, and used after your free messages. ETH is counted at the Chainlink ETH/USD price when it arrives.</p>
+    <div class="amts nets" id="nets"></div>
+    <div class="amts tok" id="tok"></div>
+    <div class="amts" id="amts"></div>
+    <dl class="pkv">
+      <dt>Amount</dt><dd id="pAmt" class="mono">5 USDC</dd>
+      <dt>Network</dt><dd id="pNet">Robinhood Chain</dd>
+      <dt>To</dt><dd id="pTo" class="mono">—</dd>
+      <dt>From</dt><dd id="pFrom" class="mono">—</dd>
+    </dl>
+    <ol class="psteps" id="paySt"><li>Connect wallet</li><li>Check balance and simulate</li><li>Sign in your wallet</li><li>Confirmed on chain, credits added</li></ol>
+    <p class="small muted" style="margin:0">The transfer carries your account id at the end, so only your credit key can use it. Nothing is sent until you sign in your wallet.</p>
+    <div class="err" id="payE"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost sm" type="button" id="payX">Close</button><button class="btn pri sm" id="payB" type="button">Connect wallet and check</button></div>
+  </div>
 </div>
 
 <script src="assets/sm.js"></script>
