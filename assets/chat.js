@@ -353,10 +353,10 @@
       try {
         const r = await fetch(RELAY + '/credits/claim', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ tx: hash, chain }) });
         const j = await r.json().catch(() => ({}));
-        if (r.ok || j.error === 'already_added') {
+        if (r.status === 200 || j.error === 'already_added') {
           ls.set('sm_pay', null); claiming = null; if (j.credits != null) credits = j.credits; renderQuota();
           paySteps(4); $('payB').textContent = 'Done';
-          $('payE').classList.add('good'); $('payE').textContent = r.ok ? `Added ${fmtUsd(j.added)}. New balance ${fmtUsd(j.credits)}.` : 'Already added.';
+          $('payE').classList.add('good'); $('payE').textContent = r.status === 200 && j.added != null ? `Added ${fmtUsd(j.added)}. New balance ${fmtUsd(j.credits)}.` : 'Already added to your credits.';
           payState = null;
           SM.toast('Credits added'); payState = { closed: true }; $('payB').disabled = false;
           return;
@@ -373,6 +373,14 @@
     }
     if (claiming === hash) { claiming = null; $('payB').textContent = 'Check again'; $('payB').disabled = false; payState = { retry: hash, chain }; }
   }
+  // already paid but the page lost track (closed tab, network error): add it by transaction hash
+  $('payH').onclick = () => {
+    const v = ($('payTx').value.match(/0x[0-9a-fA-F]{64}/) || [])[0];
+    if (!v) { $('payE').classList.remove('good'); $('payE').textContent = 'Paste the transaction hash (0x… 64 characters) or its explorer link.'; return; }
+    if (claiming) return;
+    $('payE').classList.remove('good'); payState = { sent: true };
+    claimLoop(v.toLowerCase(), payOpt.chain);
+  };
   $('payB').onclick = async () => {
     if (payState?.closed) { $('pay').hidden = true; return; }
     if (payState?.retry) return claimLoop(payState.retry, payState.chain);
