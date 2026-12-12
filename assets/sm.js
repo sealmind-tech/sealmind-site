@@ -122,7 +122,7 @@ const SM = (() => {
         ${row('Enclave checks in your browser', 'Hardware report, GPU mode, key and answer signature.', true)}
         ${row('Credits', 'ETH or USDC on 6 networks, signed in your own wallet.', true)}
         ${row('Open access for everyone', 'Invite code still needed.', false)}
-        ${row('Developer API and SDK', 'No public API keys yet.', false)}
+        ${row('Developer API and SDK', 'API keys paid from credits. One-file Node.js SDK and local proxy.', true)}
         ${row('Public proof log', 'Checks are shown in your browser only.', false)}
       </ul>
       <a class="btn pri" style="width:100%;margin-top:14px" href="chat.html">Open Private AI</a>`);

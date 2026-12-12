@@ -129,7 +129,7 @@
         <div class="card feat rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
           <h3>No account, no history</h3><p>No email or sign up, just an invite code during the test. Chats stay in your tab. We keep no copy, because we can't read them.</p></div>
         <div class="card feat rv d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg></div>
-          <h3>API for builders <span class="tag warn">not live yet</span></h3><p>Planned: OpenAI-style endpoints with an SDK that does the checking and sealing inside your app.</p></div>
+          <h3>API for builders <span class="tag ok">live · closed test</span></h3><p>A one-file Node.js SDK and a local OpenAI-compatible proxy. Checking and sealing happen in your app.</p></div>
       </div>
     </div>
   </section>
@@ -254,20 +254,20 @@
   <!-- developers teaser -->
   <section class="band" style="padding-top:0"><div class="wrap preview">
     <div class="code rv">
-      <div class="bar"><button class="on" type="button">app.js · preview</button></div>
-      <pre><span class="k">import</span> { SealMind } <span class="k">from</span> <span class="s">'@sealmind/sdk'</span>;
+      <div class="bar"><button class="on" type="button">agent.js</button></div>
+      <pre><span class="k">import</span> { createClient } <span class="k">from</span> <span class="s">'./sealmind.mjs'</span>;
 
-<span class="k">const</span> ai = <span class="k">new</span> SealMind({ apiKey });
-<span class="k">const</span> res = <span class="k">await</span> ai.chat.completions.create({
-  model: <span class="s">'glm-5.3-flash'</span>,
+<span class="k">const</span> ai = createClient({ apiKey });
+<span class="k">const</span> res = <span class="k">await</span> ai.chat({
+  model: <span class="s">'z-ai/glm-5.3-flash'</span>,
   messages: [{ role: <span class="s">'user'</span>, content: secret }],
 });
 <span class="c">// verified ✓  sealed ✓  opened only in the enclave ✓</span></pre>
     </div>
     <div>
-      <span class="eyebrow rv">For builders · not live yet</span>
+      <span class="eyebrow rv">For builders · live in the closed test</span>
       <h2 class="rv d1" style="margin:16px 0 14px">Add private AI<br>to your app.</h2>
-      <p class="lead rv d2">Planned: an OpenAI-style API with an SDK that verifies and seals for you. Not live yet.</p>
+      <p class="lead rv d2">One file for Node.js that verifies and seals for you, plus a local OpenAI-compatible endpoint for agents in any language. Paid from your credits.</p>
       <a class="btn ghost rv d3" href="developers.html" style="margin-top:20px">Read the developer page</a>
     </div>
   </div></section>
@@ -301,7 +301,7 @@
       <details><summary>Is it 100% safe?</summary><p>No system is. Confidential computing lowers the risk a lot, but hardware bugs and stolen devices are still possible. We'd rather say that plainly.</p></details>
       <details><summary>Do I need an account?</summary><p>No. During the closed test you only need an invite code. You get free messages every day. For more, you can add credits with ETH or USDC from your own wallet. Credits are tied to a key in your browser, not to an email.</p></details>
       <details><summary>Is the encryption quantum-resistant?</summary><p>Not yet. Today your message is sealed with X25519 and XChaCha20-Poly1305 to a key that lives inside the enclave. If we add a quantum-resistant key exchange, we will say so here.</p></details>
-      <details><summary>Is it live?</summary><p>The private chat is live in a closed test, for people with an invite code. Credits with ETH or USDC are live for testers. Open access, the developer API and a public proof log are not live yet.</p></details>
+      <details><summary>Is it live?</summary><p>The private chat is live in a closed test, for people with an invite code. Credits with ETH or USDC and the developer API are live for testers. Open access and a public proof log are not live yet.</p></details>
     </div>
   </div></section>
 

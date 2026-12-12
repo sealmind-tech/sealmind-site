@@ -367,6 +367,9 @@
       <p class="muted small">Your credits belong to this key, not to an account. It is kept only on this device. Save it somewhere safe to use your credits on another device or after clearing the browser. Anyone with the key can use the credits.</p>
       <div class="kv"><input id="ckShow" type="password" readonly aria-label="Credit key"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px"><button class="btn ghost sm" id="ckReveal" type="button">Show</button><button class="btn ghost sm" id="ckCopy" type="button">Copy</button></div>
+      <h4 style="margin:0 0 6px">API key for developers</h4>
+      <p class="muted small" style="margin:0 0 8px">The same key with <span class="mono">smk_</span> in front. Your apps and agents use it with the <a href="developers.html" style="color:var(--mint)">SealMind SDK</a> and pay from these credits. API calls never use free messages. Keep it secret.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px"><button class="btn ghost sm" id="ckApi" type="button">Copy API key</button></div>
       <h4 style="margin:0 0 6px">Use a saved key</h4>
       <div class="kv"><input id="ckIn" autocomplete="off" spellcheck="false" placeholder="Paste a saved credit key" aria-label="Saved credit key"></div>
       <div class="small" id="ckE" style="color:#ff8a8a;min-height:1em;margin-top:6px"></div>
@@ -374,8 +377,9 @@
     $('ckShow').value = ckey;
     $('ckReveal').onclick = () => { const i = $('ckShow'); i.type = i.type === 'password' ? 'text' : 'password'; $('ckReveal').textContent = i.type === 'password' ? 'Show' : 'Hide'; };
     $('ckCopy').onclick = () => SM.copy(ckey, $('ckCopy'));
+    $('ckApi').onclick = () => SM.copy('smk_' + ckey, $('ckApi'));
     $('ckUse').onclick = async () => {
-      const v = $('ckIn').value.trim();
+      const v = $('ckIn').value.trim().replace(/^smk_/, '');
       if (!/^[A-Za-z0-9_-]{43}$/.test(v)) { $('ckE').textContent = 'That is not a credit key (43 letters and numbers).'; return; }
       ckey = v; ls.set('sm_ck', v); token = null; store.set('sm_tok', null); ai = null; credits = null; renderQuota();
       $('ckE').style.color = '#7be3b4'; $('ckE').textContent = 'Saved. Your balance shows after your next message.';

@@ -67,7 +67,7 @@
     </nav>
 
     <div class="doc">
-      <div class="draft rv"><i></i><div><strong>Draft, not in force yet.</strong> SealMind is in a closed test. Free messages and credits are live for invited testers. Open access and the developer API are not live yet. These terms will apply when SealMind opens to everyone. We may still change them before then. Last updated 12 December 2026 (UTC).</div></div>
+      <div class="draft rv"><i></i><div><strong>Draft, not in force yet.</strong> SealMind is in a closed test. Free messages, credits and the developer API are live for invited testers. Open access is not live yet. These terms will apply when SealMind opens to everyone. We may still change them before then. Last updated 12 December 2026 (UTC).</div></div>
 
       <section id="t-about">
         <h2>1. About these terms</h2>
@@ -113,11 +113,11 @@
       </section>
 
       <section id="t-keys">
-        <h2>5. API keys <span class="tag warn">not live yet</span></h2>
+        <h2>5. API keys <span class="tag ok">live · closed test</span></h2>
         <ul>
-          <li>An API key is tied to the wallet that signed for it. Keep it secret and store it in your app's secrets, not in code.</li>
-          <li>You are responsible for all use of your keys. Revoke a key at once if it leaks.</li>
-          <li>If you build an app on SealMind, your users must follow these rules too, and you are responsible for how your app uses SealMind.</li>
+          <li>Your API key is your credit key with <span class="mono">smk_</span> in front. Calls made with it are paid from the same credits. API calls never use free messages.</li>
+          <li>Keep it secret and store it in your app's secrets, not in code. Anyone with it can spend your credits. If it leaks, move your credits to a new key by asking us, and stop using the old one.</li>
+          <li>You are responsible for all use of your key. If you build an app on SealMind, your users must follow these rules too, and you are responsible for how your app uses SealMind.</li>
           <li>You may not resell or share raw access to SealMind without our written permission.</li>
         </ul>
       </section>
