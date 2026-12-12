@@ -597,8 +597,19 @@ console.log((await ask(process.argv.slice(2).join(' ') || 'Hello')).text);`;
   $('agents').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('agent')) { e.preventDefault(); e.target.click(); } };
   $('newAg').onclick = () => openBuilder(-1);
   renderAgents();
-  if (location.hash === '#agents') setTimeout(() => openBuilder(-1), 300);
-  window.addEventListener('hashchange', () => { if (location.hash === '#agents') openBuilder(-1); });
+  // #agents → builder, #agent-N → chat with agent N, #edit-N → edit agent N (links from agents.html)
+  function agHash() {
+    const h = location.hash, m = /^#(agent|edit)-(\d+)$/.exec(h);
+    if (h === '#agents') openBuilder(-1);
+    else if (m) {
+      agents = agLoad(); const i = +m[2];
+      if (i >= agents.length) { renderAgents(); return; }
+      if (m[1] === 'agent') useAgent(agents[i]); else { renderAgents(); openBuilder(i); }
+    } else return;
+    try { window.history.replaceState(null, '', location.pathname + location.search); } catch {}
+  }
+  setTimeout(agHash, 300);
+  window.addEventListener('hashchange', agHash);
 
   renderModels(); renderQuota();
   // Relay settings: open/closed, captcha site key, payments (USDC on Arbitrum), daily free count.

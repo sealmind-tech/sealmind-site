@@ -3,7 +3,7 @@ const SM = (() => {
   const PAGES = [
     ['index.html', 'Home'],
     ['chat.html', 'Private AI', 'ai'],
-    ['chat.html#agents', 'Agents'],
+    ['agents.html', 'Agents'],
     ['proof.html', 'Proof'],
     ['developers.html', 'Developers'],
     ['pricing.html', 'Pricing'],
@@ -214,7 +214,7 @@ const SM = (() => {
   let typed = false;
   function typeOnView() {
     if (typed) return; typed = true;
-    const pres = [...document.querySelectorAll('.code pre')].filter(p => p.textContent.trim());
+    const pres = [...document.querySelectorAll('.code pre:not([data-notype])')].filter(p => p.textContent.trim());
     if (!('IntersectionObserver' in window)) return;
     pres.forEach(p => { p.dataset.full = p.innerHTML; p.style.minHeight = p.offsetHeight + 'px'; p.innerHTML = ''; });
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); type(e.target); } }), { threshold: .25 });
