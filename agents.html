@@ -154,8 +154,10 @@ console.log((await ask(process.argv.slice(2).join(' ') || 'Hello')).text);`;
   document.getElementById('tpls').onclick = e => {
     const b = e.target.closest('[data-t]'); if (!b) return;
     agents = load();
-    if (agents.length >= MAX) { SM.toast('You can keep up to ' + MAX + ' agents. Delete one first.'); return; }
     const t = TPL[+b.dataset.t];
+    const had = agents.findIndex(a => a.name === t.name && a.instr === t.instr);
+    if (had >= 0) { location.href = 'chat.html#agent-' + had; return; }
+    if (agents.length >= MAX) { SM.toast('You can keep up to ' + MAX + ' agents. Delete one first.'); return; }
     agents.push({ name: t.name, instr: t.instr, model: t.model, at: Date.now() });
     if (!save(agents)) { SM.toast('This browser blocked saving. Build the agent in Private AI instead.'); agents.pop(); return; }
     location.href = 'chat.html#agent-' + (agents.length - 1);
