@@ -374,7 +374,7 @@
     if (claiming === hash) { claiming = null; $('payB').textContent = 'Check again'; $('payB').disabled = false; payState = { retry: hash, chain }; }
   }
   // already paid but the page lost track (closed tab, network error): add it by transaction hash
-  $('payH').onclick = () => {
+  $('payAdd').onclick = () => {
     const v = ($('payTx').value.match(/0x[0-9a-fA-F]{64}/) || [])[0];
     if (!v) { $('payE').classList.remove('good'); $('payE').textContent = 'Paste the transaction hash (0x… 64 characters) or its explorer link.'; return; }
     if (!token) { $('payE').classList.remove('good'); $('payE').textContent = 'Start a chat first (send one message), so this page has your session. Then click Add again.'; return; }
