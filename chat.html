@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://sealmind-relay.sealmind3.workers.dev https://cloud.near.ai https://nras.attestation.nvidia.com; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="assets/sm.css?v=l5">
+<link rel="stylesheet" href="assets/sm.css?v=l6">
 <style>
 .att li.bad{border-color:rgba(255,107,107,.45)}
 .att li.bad .st{background:#ff6b6b;border-color:#ff6b6b}
@@ -129,6 +129,10 @@
       <div class="mrow"><span>Free today</span><b id="qv" class="mono">10 / 10</b></div>
       <div class="bar"><i id="qb" style="width:100%"></i></div>
       <div class="small muted">Resets 00:00 UTC.</div>
+      <div id="hold" hidden style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+        <div class="small muted" id="holdT"></div>
+        <button class="btn ghost sm" id="holdB" type="button" style="margin-top:8px">Check my SEAL wallet</button>
+      </div>
     </div>
     <div class="quota" id="cred">
       <div class="mrow"><span>Credits</span><b id="cv" class="mono">—</b><span class="tag warn" id="cTag" hidden>not live yet</span></div>
@@ -234,7 +238,7 @@
 <div class="inv" id="pay" hidden>
   <div class="card payc" role="dialog" aria-labelledby="payH">
     <h3 style="margin:0" id="payH">Add credits</h3>
-    <p class="muted small" style="margin:0">ETH or USDC from your own wallet, on the network you like. Credits are in dollars, tied to your credit key on this device, and used after your free messages. ETH is counted at the Chainlink ETH/USD price when it arrives.</p>
+    <p class="muted small" style="margin:0">ETH, USDC or SEAL from your own wallet, on the network you like. Credits are in dollars, tied to your credit key on this device, and used after your free messages. ETH is counted at the Chainlink ETH/USD price when it arrives.</p>
     <div class="amts nets" id="nets"></div>
     <div class="amts tok" id="tok"></div>
     <div class="amts" id="amts"></div>
@@ -244,6 +248,7 @@
       <dt>To</dt><dd id="pTo" class="mono">—</dd>
       <dt>From</dt><dd id="pFrom" class="mono">—</dd>
     </dl>
+    <p class="small" id="sealN" hidden style="margin:0;color:var(--mint)">SEAL you pay is burned (sent to the dead address), not kept by us. It counts at 80% of the launch-curve price (the lower of now and the last hour). $1 to $50 per payment, daily limit.</p>
     <ol class="psteps" id="paySt"><li>Connect wallet</li><li>Check balance and simulate</li><li>Sign in your wallet</li><li>Confirmed on chain, credits added</li></ol>
     <p class="small muted" style="margin:0">The transfer carries your account id at the end, so only your credit key can use it. Nothing is sent until you sign in your wallet.</p>
     <details class="small" style="margin:0"><summary class="muted" style="cursor:pointer">Already paid but credits not added?</summary>
@@ -255,9 +260,9 @@
   </div>
 </div>
 
-<script src="assets/sm.js?v=l5"></script>
-<script src="assets/near.js?v=l5"></script>
-<script src="assets/bg.js?v=l5"></script>
-<script src="assets/chat.js?v=l5"></script>
+<script src="assets/sm.js?v=l6"></script>
+<script src="assets/near.js?v=l6"></script>
+<script src="assets/bg.js?v=l6"></script>
+<script src="assets/chat.js?v=l6"></script>
 </body>
 </html>

@@ -47,7 +47,7 @@
     return [...h.slice(0, 16)].map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  let token = null, tokenExp = 0, ai = null;
+  let token = null, tokenExp = 0, ai = null, holder = null;
   try { const t = JSON.parse(store.get('sm_tok') || 'null'); if (t && t.exp > Date.now() + 60e3) { token = t.token; tokenExp = t.exp; } } catch {}
   function client() {
     if (!ai) ai = window.SMNear.create({ relay: RELAY, token: token || 'none' });
@@ -68,7 +68,15 @@
     const on = !!H.payments;
     $('cv').textContent = credits == null ? '—' : '$' + (credits / 1e6).toFixed(credits > 0 && credits < 1e5 ? 4 : 2);
     $('cTag').hidden = on; $('addc').disabled = !on;
-    $('cN').textContent = on ? 'Pay with ETH or USDC on ' + NETS().length + ' networks. Used after your free messages.' : 'Paid credits are not live yet.';
+    const sealNet = NETS().some(n => n.tokens.includes('SEAL'));
+    $('cN').textContent = on ? 'Pay with ETH or USDC on ' + NETS().length + (NETS().length === 1 ? ' network' : ' networks') + (sealNet ? ', or SEAL on Robinhood Chain' : '') + '. Used after your free messages.' : 'Paid credits are not live yet.';
+    const hd = H.holder;
+    $('hold').hidden = !hd;
+    if (hd) {
+      $('holdB').style.display = holder ? 'none' : '';
+      $('holdT').textContent = holder ? 'SEAL holder ' + holder.slice(0, 6) + '…' + holder.slice(-4) + ': +' + hd.bonus + ' free messages today.'
+        : 'Hold ' + hd.min.toLocaleString('en-US') + '+ SEAL? Get +' + hd.bonus + ' free messages a day. You only sign a message, no transaction.';
+    }
   }
   async function refresh() {
     if (!token) return;
@@ -77,6 +85,7 @@
       if (!r.ok) return;
       const j = await r.json();
       if (j.freeDaily > 0) max = j.freeDaily;
+      holder = j.holder || null;
       free = j.freeLeft; credits = j.credits; renderQuota();
       return j;
     } catch {}
@@ -189,7 +198,7 @@
     const r = await fetch(RELAY + '/session', { method: 'POST', headers: h });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.error || 'session_failed'), { code: j.error, status: r.status });
-    token = j.token; tokenExp = Date.now() + j.ttl * 1000;
+    token = j.token; tokenExp = Date.now() + j.ttl * 1000; holder = null;
     store.set('sm_tok', JSON.stringify({ token, exp: tokenExp }));
     if (j.freeDaily > 0) max = j.freeDaily;
     if (j.freeLeft != null) free = j.freeLeft;
@@ -269,8 +278,11 @@
     const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
     $('nets').innerHTML = NETS().map(n => `<button type="button" class="${n.id === payOpt.chain ? 'on' : ''}" data-c="${n.id}">${esc(n.name)}</button>`).join('');
     $('tok').innerHTML = net(payOpt.chain).tokens.map(t => `<button type="button" class="${t === payOpt.tok ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
-    $('pAmt').textContent = payOpt.tok === 'USDC' ? payAmt + ' USDC' : '$' + payAmt + ' in ETH';
+    $('pAmt').textContent = payOpt.tok === 'USDC' ? payAmt + ' USDC' : '$' + payAmt + ' in ' + payOpt.tok;
     $('pNet').textContent = net(payOpt.chain).name;
+    const to = payOpt.tok === 'SEAL' ? net(payOpt.chain).seal.to : P.to;
+    $('pTo').textContent = to.slice(0, 8) + '…' + to.slice(-6) + (payOpt.tok === 'SEAL' ? ' (burn)' : ''); $('pTo').title = to;
+    $('sealN').hidden = payOpt.tok !== 'SEAL';
   }
   $('nets').onclick = e => {
     const b = e.target.closest('button'); if (!b || payState?.sent || claiming) return;
@@ -285,7 +297,6 @@
     if (!H.payments) return;
     const P = H.payments;
     $('pay').hidden = false; $('payE').textContent = ''; $('payE').classList.remove('good'); payState = null; paySteps(-1);
-    $('pTo').textContent = P.to.slice(0, 8) + '…' + P.to.slice(-6); $('pTo').title = P.to;
     $('pFrom').textContent = '—';
     renderAmts();
     $('payB').textContent = 'Connect wallet and check'; $('payB').disabled = false;
@@ -324,6 +335,26 @@
       payState = { from, tx: { ...tx, gas } };
       $('pAmt').textContent = (Number(wei) / 1e18).toFixed(6) + ' ETH (≈ $' + payAmt + ')';
       paySteps(2); $('payB').textContent = `Sign: send ${(Number(wei) / 1e18).toFixed(5)} ETH`;
+      return;
+    }
+    if (payOpt.tok === 'SEAL') {
+      // SEAL is sent to the burn address. transfer(burn, amount) + your account id at the end.
+      const sl = net(payOpt.chain).seal;
+      const pr = await fetch(RELAY + '/price?t=SEAL').then(r => r.json()).catch(() => ({}));
+      if (!(pr.sealUsd > 0 && pr.rate > 0)) throw new Error('Could not get the SEAL price right now. Try again later, or pay with ETH or USDC.');
+      if (payAmt > pr.maxUsd) throw new Error('With SEAL you can add up to $' + pr.maxUsd + ' at a time.');
+      if (payAmt > pr.capLeftUsd) throw new Error('SEAL payments are full for today. Try again after 00:00 UTC, or pay with ETH or USDC.');
+      // a little extra (1%) so a small price move does not leave you under the amount
+      const seal = Math.ceil(payAmt / (pr.sealUsd * pr.rate) * 1.01);
+      const units = BigInt(seal) * 10n ** 18n;
+      const data = '0xa9059cbb' + word(sl.to) + units.toString(16).padStart(64, '0') + acct;
+      const bal = BigInt(await eth.request({ method: 'eth_call', params: [{ to: sl.token, data: '0x70a08231' + word(from) }, 'latest'] }));
+      if (bal < units) throw new Error(`This wallet has ${Math.floor(Number(bal / 10n ** 18n)).toLocaleString('en-US')} SEAL. You need ${seal.toLocaleString('en-US')} SEAL.`);
+      await eth.request({ method: 'eth_call', params: [{ from, to: sl.token, data }, 'latest'] }); // simulate
+      const gas = await eth.request({ method: 'eth_estimateGas', params: [{ from, to: sl.token, data }] });
+      payState = { from, tx: { from, to: sl.token, data, value: '0x0', gas } };
+      $('pAmt').textContent = seal.toLocaleString('en-US') + ' SEAL (≈ $' + payAmt + ' in credits)';
+      paySteps(2); $('payB').textContent = `Sign: burn ${seal.toLocaleString('en-US')} SEAL`;
       return;
     }
     const units = BigInt(Math.round(payAmt * 1e6));
@@ -396,6 +427,37 @@
     } finally { if (!payState?.sent && !claiming) $('payB').disabled = false; }
   };
   $('payX').onclick = () => { $('pay').hidden = true; };
+  // SEAL holder check: sign a plain message (no transaction). The relay reads your SEAL balance.
+  $('holdB').onclick = async () => {
+    const eth = window.ethereum;
+    if (!eth) { SM.toast('No wallet found in this browser.'); return; }
+    $('holdB').disabled = true;
+    try {
+      if (!(await ensureSession())) return;
+      const [addr] = await eth.request({ method: 'eth_requestAccounts' });
+      const a = addr.toLowerCase();
+      const day = new Date().toISOString().slice(0, 10); // UTC day, same as the relay
+      const msg = 'SealMind holder check\nAddress: ' + a + '\nDay: ' + day + ' (UTC)\n\nThis only proves you own this wallet. It is not a transaction and costs nothing.';
+      const hex = '0x' + [...new TextEncoder().encode(msg)].map(b => b.toString(16).padStart(2, '0')).join('');
+      const sig = await eth.request({ method: 'personal_sign', params: [hex, addr] });
+      const r = await fetch(RELAY + '/holder', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ address: a, sig }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401) { token = null; store.set('sm_tok', null); ai = null; SM.toast('Session ended. Send a message, then try again.'); return; }
+      if (!r.ok) {
+        SM.toast(j.error === 'not_enough_seal' ? `This wallet has ${Math.floor(j.balance || 0).toLocaleString('en-US')} SEAL. You need ${Number(j.min).toLocaleString('en-US')}.`
+          : j.error === 'bad_signature' ? 'The signature did not match this wallet. Try again.'
+          : 'Could not check right now (' + (j.error || r.status) + ').');
+        return;
+      }
+      token = j.token; tokenExp = Date.now() + j.ttl * 1000; holder = j.holder; ai = null;
+      store.set('sm_tok', JSON.stringify({ token, exp: tokenExp }));
+      if (j.freeDaily > 0) max = j.freeDaily;
+      if (j.freeLeft != null) free = j.freeLeft;
+      renderQuota(); SM.toast('Holder check passed: +' + j.bonus + ' free messages today');
+    } catch (e) {
+      SM.toast(e?.code === 4001 ? 'You cancelled in the wallet.' : String(e?.message || 'Something went wrong.').slice(0, 120));
+    } finally { $('holdB').disabled = false; }
+  };
   $('addc').onclick = openPay;
   $('ckeyB').onclick = () => {
     SM.modal(`<h3>Your credit key</h3>
