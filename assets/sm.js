@@ -39,7 +39,7 @@ const SM = (() => {
       f.innerHTML = `<div class="wrap">
         <div><div class="brand" style="font-size:17px">${logo}<span>SealMind</span></div>
         <p style="margin:12px 0 0;max-width:42ch">Private AI chat and API. Encrypted in your browser, opened only inside a verified GPU enclave.</p>
-        <p class="mono small" style="margin:10px 0 0">Closed test · invite only · paid plans not live yet</p></div>
+        <p class="mono small" style="margin:10px 0 0">Closed test · invite only</p></div>
         <div class="fcols"><nav>${PAGES.map(([u, l]) => `<a href="${u}">${l}</a>`).join('')}</nav>
         <nav><a href="terms.html#t-about">Terms</a><a href="terms.html#u-rules">Acceptable use</a><a href="terms.html#p-see">Privacy</a></nav></div>
       </div>`;
@@ -118,9 +118,10 @@ const SM = (() => {
     modal(`<h3>What is live today</h3>
       <p class="muted small">SealMind is in a closed test. Here is exactly what works and what does not yet.</p>
       <ul class="flow">
-        ${row('Private AI chat', 'Invite code needed. 10 free messages a day. 5 models.', true)}
+        ${row('Private AI chat', 'Invite code needed. Free messages every day. 5 models.', true)}
         ${row('Enclave checks in your browser', 'Hardware report, GPU mode, key and answer signature.', true)}
-        ${row('Paid plans', 'No payments are taken today.', false)}
+        ${row('Credits', 'ETH or USDC on 6 networks, signed in your own wallet.', true)}
+        ${row('Open access for everyone', 'Invite code still needed.', false)}
         ${row('Developer API and SDK', 'No public API keys yet.', false)}
         ${row('Public proof log', 'Checks are shown in your browser only.', false)}
       </ul>

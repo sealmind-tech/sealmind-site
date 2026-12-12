@@ -51,7 +51,7 @@
       <a href="#t-about">1. About these terms</a>
       <a href="#t-who">2. Who can use it</a>
       <a href="#t-service">3. The service</a>
-      <a href="#t-wallet">4. Wallet, balance, payments</a>
+      <a href="#t-wallet">4. Credits and payments</a>
       <a href="#t-keys">5. API keys</a>
       <a href="#t-limits">6. Limits and changes</a>
       <a href="#t-liab">7. No warranty, liability</a>
@@ -67,7 +67,7 @@
     </nav>
 
     <div class="doc">
-      <div class="draft rv"><i></i><div><strong>Draft, not in force yet.</strong> SealMind is in a closed test. Paid plans and the developer API are not live yet. These terms will apply when the beta opens. We may still change them before then. Last updated 12 December 2026 (UTC).</div></div>
+      <div class="draft rv"><i></i><div><strong>Draft, not in force yet.</strong> SealMind is in a closed test. Free messages and credits are live for invited testers. Open access and the developer API are not live yet. These terms will apply when SealMind opens to everyone. We may still change them before then. Last updated 12 December 2026 (UTC).</div></div>
 
       <section id="t-about">
         <h2>1. About these terms</h2>
@@ -96,16 +96,19 @@
       </section>
 
       <section id="t-wallet">
-        <h2>4. Wallet, balance, payments <span class="tag warn">not live yet</span></h2>
-        <p>Paid use is not live yet. During the closed test only free messages are available. When paid use opens, these rules apply.</p>
+        <h2>4. Credits and payments <span class="tag ok">live · closed test</span></h2>
         <ul>
-          <li>Free use comes with a daily message limit. For more, you top up a prepaid balance.</li>
-          <li>Every top-up is prepared, simulated and then signed by you in your own wallet. We ask for exact amounts only and never for unlimited approvals.</li>
-          <li>Usage is taken from your balance per token at the prices shown on the Pricing page at the time of use.</li>
-          <li>You can <strong>withdraw your unused balance</strong>. Tokens already used are not refunded. Network gas fees are paid by you and are not refundable.</li>
-          <li>Top-ups and withdrawals are public on chain. The amount and your wallet address can be seen by anyone. Your messages are not on chain.</li>
+          <li>You get free messages every day. The number left is shown in the chat. Free messages also stop for everyone when the shared daily free budget is used up.</li>
+          <li>For more, you can add prepaid credits in US dollars. Credits are used only after your free messages for the day.</li>
+          <li>You pay with ETH or USDC from your own wallet on the networks listed on the Pricing page, from $1 to $200 per top-up. ETH is counted at the Chainlink ETH / USD price when the transfer arrives on chain.</li>
+          <li>Every top-up is checked and simulated first, then signed by you in your own wallet. It is one plain transfer of the exact amount. We never ask for token approvals.</li>
+          <li>Credits are added after the transfer is confirmed on chain and checked by our relay. A transfer sent another way (wrong network, other token, missing account id) can't be added automatically. Write to us with the transaction hash.</li>
+          <li>Usage is taken from your credits per token at the prices on the Pricing page at the time of use. Because messages are sealed, token counts are estimated from the size of the sealed traffic.</li>
+          <li><strong>Credits are tied to your credit key</strong>, a random key made in your browser. We don't store the key. If you lose it, we can't restore the credits. Keep a copy somewhere safe and never share it.</li>
+          <li>Unused credits can be refunded on request to the wallet that paid, in the same token and network, minus network fees. Used credits are not refunded.</li>
+          <li>Payments are public on chain. The amount and your wallet address can be seen by anyone. Your messages are not on chain.</li>
           <li>We never ask for your private key or seed phrase. Anyone who does is not us.</li>
-          <li>Your balance is prepaid credit for using SealMind. It is not an investment and earns nothing.</li>
+          <li>Credits are prepaid use of SealMind only. They are not money, not an investment, earn nothing and can't be sent to other people.</li>
         </ul>
       </section>
 
@@ -123,7 +126,8 @@
         <h2>6. Limits and changes</h2>
         <ul>
           <li>We use rate limits to keep the service fair and stable. Trying to get around them breaks these terms.</li>
-          <li>Models, prices and features may change. We announce price changes before they apply. They never apply to tokens you already used.</li>
+          <li>Models, prices and features may change. We announce price changes on the Pricing page before they apply. They never apply to tokens you already used.</li>
+          <li>Very long answers are cut at a fixed length.</li>
           <li>We may update these terms. If a change is important, we say so on the website before it applies.</li>
         </ul>
       </section>
@@ -139,7 +143,7 @@
 
       <section id="t-end">
         <h2>8. Ending access</h2>
-        <p>You can stop using SealMind at any time and withdraw your unused balance. We may suspend or end access for breaking these terms, for legal reasons or to protect the service. If we end access without a breach on your side, you can still withdraw your unused balance.</p>
+        <p>You can stop using SealMind at any time and ask for a refund of unused credits. We may suspend or end access for breaking these terms, for legal reasons or to protect the service. If we end access without a breach on your side, you can still get your unused credits refunded.</p>
       </section>
 
       <section id="u-rules">
@@ -180,8 +184,9 @@
         <h2>12. What we see</h2>
         <ul>
           <li><strong>Not your messages.</strong> They are sealed in your browser and only opened inside the verified enclave. Our relay only passes ciphertext.</li>
-          <li><strong>What the relay sees:</strong> the size and time of each request, your session token or API key ID, the model used, and your IP address for rate limits and region blocking.</li>
-          <li><strong>For paid use:</strong> your wallet address, balance and usage in tokens.</li>
+          <li><strong>What the relay sees:</strong> the size and time of each request, your session token, the model used, and your IP address for rate limits and region blocking.</li>
+          <li><strong>Credits:</strong> an account id made from your credit key (a one-way hash, not the key itself), your balance, and the payments added to it. Your wallet address is public on chain with each payment.</li>
+          <li><strong>Captcha:</strong> when open access starts, a Cloudflare Turnstile check runs before a session starts. Cloudflare processes that check.</li>
           <li><strong>Safety:</strong> the strike count per key or wallet, nothing else.</li>
         </ul>
       </section>
@@ -190,8 +195,8 @@
         <h2>13. What we keep</h2>
         <ul>
           <li>We don't store chat content and we don't train models on it. Chat history stays on your device unless you choose otherwise.</li>
-          <li>During the closed test the relay keeps no request logs. To count the free daily limit, it stores a hashed tag of your IP address with a counter. The counter is deleted automatically after 48 hours.</li>
-          <li>When paid use opens: balance and payment records are kept as long as needed for accounting. On-chain records are public and can't be deleted by anyone.</li>
+          <li>The relay keeps no request logs. To count the free daily limit, it stores a keyed hash of your IP address with a counter. Counters are deleted automatically after 48 hours.</li>
+          <li>Credit balances and payment records (account id, transaction id, amount, time) are kept as long as needed for accounting and refunds. On-chain records are public and can't be deleted by anyone.</li>
           <li>We don't sell personal data. We share data only with the providers needed to run SealMind, or when the law requires it.</li>
         </ul>
       </section>

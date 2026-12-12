@@ -13,44 +13,63 @@
 <body data-page="pricing.html">
 <main>
   <section class="phead"><div class="wrap">
-    <span class="eyebrow rv">Pricing · paid plans not live yet</span>
-    <h1 class="rv d1">Free while we test.<br><span class="grad">Paid plans come later.</span></h1>
-    <p class="lead rv d2">Today SealMind is a closed test. Invited people get free messages every day. We take no payments, and we will publish prices before any paid plan goes live.</p>
+    <span class="eyebrow rv">Pricing · closed test · credits live for testers</span>
+    <h1 class="rv d1">Free every day.<br><span class="grad">Credits when you need more.</span></h1>
+    <p class="lead rv d2">SealMind is still a closed test. Invited people get free messages every day, and can add credits with ETH or USDC from their own wallet. No account, no subscription, no card.</p>
   </div></section>
 
   <section style="padding-block:20px 0"><div class="wrap plans">
-    <div class="card plan hl rv"><span class="tag ok">live · closed test</span><div class="p">$0</div><div class="muted">10 messages a day</div>
-      <ul><li>5 models: GLM-5.3 Flash, DeepSeek V4.1 Flash, Qwen3.6 35B, Qwen3.8 27B, Qwen3-VL 30B</li><li>Full enclave checks in your browser</li><li>Invite code needed</li><li>Resets 00:00 UTC</li></ul>
+    <div class="card plan hl rv"><span class="tag ok">live · closed test</span><div class="p">$0</div><div class="muted">free messages every day</div>
+      <ul><li>5 models, all free within the daily limit</li><li>The number left today is shown in the chat</li><li>Full enclave checks in your browser</li><li>Invite code needed during the test</li><li>Resets 00:00 UTC</li></ul>
       <a class="btn pri" href="chat.html" style="margin-top:auto">Open Private AI</a></div>
-    <div class="card plan rv d1"><span class="tag warn">not live yet</span><div class="p">Pay as you go</div><div class="muted">price per message, published before launch</div>
-      <ul><li>More messages a day</li><li>Exact-amount payments only</li><li>No subscription</li><li>Nothing is charged today</li></ul>
-      <button class="btn ghost" type="button" disabled style="margin-top:auto;opacity:.55;cursor:not-allowed">Not live yet</button></div>
+    <div class="card plan rv d1"><span class="tag ok">live · closed test</span><div class="p">Credits</div><div class="muted">pay as you go, from $1</div>
+      <ul><li>ETH or USDC on 6 networks</li><li>Used only after your free messages</li><li>Charged per token, prices below</li><li>No subscription, no auto top-up</li><li>Exact amount, signed in your own wallet</li></ul>
+      <a class="btn ghost" href="chat.html" style="margin-top:auto">Add credits in the chat</a></div>
     <div class="card plan rv d2"><span class="tag warn">not live yet</span><div class="p">Developer API</div><div class="muted">for apps and agents</div>
       <ul><li>OpenAI-style endpoints</li><li>SDK that checks and seals for you</li><li>No public API keys yet</li></ul>
       <a class="btn ghost" href="developers.html" style="margin-top:auto">Read the plan</a></div>
   </div></section>
 
   <section class="band" style="padding-top:60px"><div class="wrap">
-    <div class="sec-head"><div><h2 class="rv">Models in the closed test</h2><p class="muted rv d1">All five are free during the test. Each runs inside a GPU enclave that your browser checks first.</p></div></div>
+    <div class="sec-head"><div><h2 class="rv">Price per model</h2><p class="muted rv d1">USD per 1 million tokens, for messages paid with credits. Free messages cost nothing. Each model runs inside a GPU enclave that your browser checks first.</p></div></div>
     <div class="tbl-wrap rv"><table>
-      <thead><tr><th>MODEL</th><th>GOOD FOR</th><th class="num">CONTEXT</th><th>TODAY</th></tr></thead>
+      <thead><tr><th>MODEL</th><th>GOOD FOR</th><th class="num">CONTEXT</th><th class="num">INPUT</th><th class="num">OUTPUT</th></tr></thead>
       <tbody>
-        <tr><td><b>GLM-5.3 Flash</b></td><td>Fast everyday answers. The default.</td><td class="num">1M tokens</td><td><span class="tag ok">free</span></td></tr>
-        <tr><td><b>DeepSeek V4.1 Flash</b></td><td>Reasoning and code.</td><td class="num">1M tokens</td><td><span class="tag ok">free</span></td></tr>
-        <tr><td><b>Qwen3.6 35B</b></td><td>Balanced speed and depth.</td><td class="num">262K tokens</td><td><span class="tag ok">free</span></td></tr>
-        <tr><td><b>Qwen3.8 27B</b></td><td>Newest. Reasoning and coding.</td><td class="num">262K tokens</td><td><span class="tag ok">free</span></td></tr>
-        <tr><td><b>Qwen3-VL 30B</b></td><td>Light and quick, for short chats.</td><td class="num">16K tokens</td><td><span class="tag ok">free</span></td></tr>
+        <tr><td><b>GLM-5.3 Flash</b></td><td>Fast everyday answers. The default.</td><td class="num">1M</td><td class="num">$0.12</td><td class="num">$0.75</td></tr>
+        <tr><td><b>DeepSeek V4.1 Flash</b></td><td>Reasoning and code.</td><td class="num">1M</td><td class="num">$0.45</td><td class="num">$1.80</td></tr>
+        <tr><td><b>Qwen3.6 35B</b></td><td>Balanced speed and depth.</td><td class="num">262K</td><td class="num">$0.255</td><td class="num">$1.65</td></tr>
+        <tr><td><b>Qwen3.8 27B</b></td><td>Newest. Reasoning and coding.</td><td class="num">262K</td><td class="num">$0.06</td><td class="num">$2.025</td></tr>
+        <tr><td><b>Qwen3-VL 30B</b></td><td>Light and quick, for short chats.</td><td class="num">16K</td><td class="num">$0.225</td><td class="num">$0.825</td></tr>
       </tbody></table></div>
-    <p class="muted small" style="margin-top:12px">Context is the model's maximum. The chat sends only your recent messages.</p>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card rv" style="padding:22px"><h3>Where the price comes from</h3><p class="muted">The enclave provider's list price, times 1.5. The extra pays for the relay, the free messages and running SealMind.</p></div>
+      <div class="card rv d1" style="padding:22px"><h3>Why it's an estimate</h3><p class="muted">We can't read your messages, so we can't count tokens exactly. The relay estimates them from the size of the sealed request and the number of streamed pieces in the answer. Very long answers are cut.</p></div>
+    </div>
+    <p class="muted small" style="margin-top:12px">Example: a 1,000-token question with a 500-token answer on GLM-5.3 Flash costs about $0.0005. Context is the model's maximum; the chat sends only your recent messages.</p>
   </div></section>
 
   <section class="band" style="padding-top:0"><div class="wrap">
-    <div class="sec-head"><div><h2 class="rv">How paying will work <span class="tag warn" style="vertical-align:middle;margin-left:8px">not live yet</span></h2><p class="muted rv d1">When paid plans go live, every payment follows the same steps. You approve the exact amount, never more.</p></div></div>
+    <div class="sec-head"><div><h2 class="rv">How adding credits works <span class="tag ok" style="vertical-align:middle;margin-left:8px">live · closed test</span></h2><p class="muted rv d1">You approve the exact amount, never more. Nothing is sent until you sign in your own wallet.</p></div></div>
     <div class="steps" id="psteps">
-      <div class="step rv"><div class="n">1</div><h3>Prepare</h3><p>We build the payment for the exact amount you chose.</p></div>
-      <div class="step rv d1"><div class="n">2</div><h3>Simulate</h3><p>A dry run shows the result before anything is sent.</p></div>
-      <div class="step rv d2"><div class="n">3</div><h3>You sign</h3><p>Only you approve it, in your own wallet.</p></div>
-      <div class="step rv d3"><div class="n">4</div><h3>Use it</h3><p>Your balance pays for messages. Nothing else.</p></div>
+      <div class="step rv"><div class="n">1</div><h3>Pick</h3><p>Network, ETH or USDC, and $1, $5, $10 or $20.</p></div>
+      <div class="step rv d1"><div class="n">2</div><h3>Simulate</h3><p>Your balance and the transfer are checked before anything is sent.</p></div>
+      <div class="step rv d2"><div class="n">3</div><h3>You sign</h3><p>One plain transfer, in your own wallet. No token approvals.</p></div>
+      <div class="step rv d3"><div class="n">4</div><h3>Credits added</h3><p>After a few confirmations, the relay checks the transfer on chain and adds dollars.</p></div>
+    </div>
+    <div class="tbl-wrap rv" style="margin-top:22px"><table>
+      <thead><tr><th>NETWORK</th><th>ETH</th><th>USDC</th></tr></thead>
+      <tbody>
+        <tr><td><b>Robinhood Chain</b></td><td><span class="tag ok">yes</span></td><td><span class="tag">no</span></td></tr>
+        <tr><td><b>Arbitrum One</b></td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+        <tr><td><b>Base</b></td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+        <tr><td><b>OP Mainnet</b></td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+        <tr><td><b>Ethereum</b></td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+        <tr><td><b>Polygon</b></td><td><span class="tag">no</span></td><td><span class="tag ok">yes</span></td></tr>
+      </tbody></table></div>
+    <div class="grid g3" style="margin-top:18px">
+      <div class="card rv" style="padding:22px"><h3>ETH price</h3><p class="muted">ETH is counted in dollars at the Chainlink ETH / USD price when the transfer arrives.</p></div>
+      <div class="card rv d1" style="padding:22px"><h3>Your credit key</h3><p class="muted">Credits belong to a key made in your browser, not to an email or wallet. Save a copy. If it's lost, we can't recover the credits.</p></div>
+      <div class="card rv d2" style="padding:22px"><h3>Limits</h3><p class="muted">$1 to $200 per top-up. Unused credits can be refunded on request. See the <a href="terms.html#t-wallet" style="color:var(--mint)">Terms</a> (draft).</p></div>
     </div>
   </div></section>
 </main>
