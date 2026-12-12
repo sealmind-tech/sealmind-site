@@ -392,7 +392,7 @@ body{background:transparent}html{background:var(--ink)}
 .bgsw button{padding:6px 11px;border-radius:999px;color:var(--muted);font-weight:500}
 .bgsw button.on{background:var(--mint);color:#032018}
 body.chatpage .bgsw{display:none}
-@media (max-width:600px){.bgsw span{display:none}.demo-pill{left:16px;transform:none}}
+@media (max-width:600px){.bgsw span{display:none}.demo-pill{display:none}}
 
 /* ===== home: more sections ===== */
 .use{padding:24px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
