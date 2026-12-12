@@ -134,11 +134,12 @@
         .replace(/^(\s*)[-*] +/gm, '$1• ');
     }).join('');
   }
-  function addMsg(role, text) {
+  function addMsg(role, text, img) {
     $('empty')?.remove();
     const d = document.createElement('div');
     d.className = 'msg ' + role;
     d.innerHTML = `<div class="av">${role === 'me' ? 'You' : 'SM'}</div><div><div class="bub"></div><div class="meta"></div></div>`;
+    if (img) { const im = document.createElement('img'); im.className = 'mimg'; im.alt = 'Your image (sealed before sending)'; im.src = img; d.querySelector('.bub').before(im); }
     const b = d.querySelector('.bub'); b.style.whiteSpace = 'pre-wrap'; if (role === 'ai') b.innerHTML = md(text); else b.textContent = text;
     $('msgs').append(d);
     $('msgs').scrollTop = $('msgs').scrollHeight;
@@ -433,22 +434,63 @@
     if (e?.name === 'AbortError') return 'Stopped.';
     return 'Something went wrong. Nothing was saved. Try again.';
   }
+  // ---------- images: shrunk and re-encoded in this browser, then sealed with the message ----------
+  // Re-encoding drops the file's metadata (camera, GPS). Smaller images also keep the cost estimate low,
+  // because the relay can only estimate cost from the sealed size.
+  const IMG_MAX_IN = 20 * 1024 * 1024, IMG_TARGET = 300 * 1024;
+  let pend = null;
+  async function shrink(file) {
+    if (!file || !/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw new Error('Use a PNG, JPG, WebP or GIF image.');
+    if (file.size > IMG_MAX_IN) throw new Error('That image is over 20 MB.');
+    const bmp = await createImageBitmap(file).catch(() => { throw new Error('This image could not be opened.'); });
+    let side = 1024, q = .82, out = null;
+    for (let k = 0; k < 4; k++) {
+      const s = Math.min(1, side / Math.max(bmp.width, bmp.height)), w = Math.max(1, Math.round(bmp.width * s)), h = Math.max(1, Math.round(bmp.height * s));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(bmp, 0, 0, w, h);
+      out = { url: cv.toDataURL('image/jpeg', q), w, h };
+      if (out.url.length * .75 <= IMG_TARGET) break;
+      side = Math.round(side * .8); q = Math.max(.6, q - .07);
+    }
+    bmp.close?.();
+    return out;
+  }
+  function showPend() {
+    $('imgP').hidden = !pend; $('imgB').classList.toggle('on', !!pend);
+    if (pend) { $('imgI').src = pend.url; $('imgN').textContent = pend.w + '×' + pend.h + ' · ' + Math.round(pend.url.length * .75 / 1024) + ' KB · sealed on send'; }
+  }
+  async function takeImage(file) {
+    if (busy) return;
+    try { pend = await shrink(file); showPend(); $('inp').focus(); }
+    catch (e) { SM.toast(e.message || 'This image could not be added.'); }
+  }
+  // Only the newest image is sent again with later messages. Older ones become a short note,
+  // so one photo doesn't get re-sent (and re-estimated) with every message.
+  function forSend(list) {
+    let last = -1; list.forEach((m, i) => { if (Array.isArray(m.content)) last = i; });
+    return list.map((m, i) => Array.isArray(m.content) && i !== last
+      ? { role: m.role, content: (m.content.find(p => p.type === 'text')?.text || '') + '\n[An image was shared earlier in this chat.]' } : m);
+  }
+
   async function send(text) {
     text = text.trim();
+    const img = pend;
+    if (!text && img) text = 'What is in this image?';
     if (!text || busy) return;
     if (!(await ensureSession())) return;
     if (!checked.get(model.id)) { await verify(true); if (!checked.get(model.id)) return; }
-    busy = true; $('send').disabled = true;
+    busy = true; $('send').disabled = true; $('imgB').disabled = true;
     $('inp').value = ''; $('inp').style.height = '';
+    pend = null; showPend();
 
-    const me = addMsg('me', text);
+    const me = addMsg('me', text, img && img.url);
     setMeta(me, tag('sealing in this browser…', 'vi'));
     sealFx(me.querySelector('.bub'), text);
     $('send').classList.remove('lockfx'); void $('send').offsetWidth; $('send').classList.add('lockfx');
     $('pipe').classList.add('busy');
-    history.push({ role: 'user', content: text });
+    history.push({ role: 'user', content: img ? [{ type: 'text', text }, { type: 'image_url', image_url: { url: img.url } }] : text });
     const sys = agent ? SYSTEM + '\n\nYou are now the agent "' + agent.name + '". Follow these instructions from the user who built you:\n' + agent.instr : SYSTEM;
-    const msgs = [{ role: 'system', content: sys }, ...history.slice(-12)];
+    const msgs = [{ role: 'system', content: sys }, ...forSend(history.slice(-12))];
 
     const aiMsg = addMsg('ai', '');
     aiMsg.querySelector('.bub').innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
@@ -505,7 +547,7 @@
       aiMsg.classList.remove('think'); aiMsg.querySelector('.bub').classList.remove('stream');
       $('pipe').classList.remove('busy');
       lit(1, false); lit(2, false);
-      busy = false; ctl = null; $('send').disabled = false; $('inp').focus();
+      busy = false; ctl = null; $('send').disabled = false; $('imgB').disabled = false; $('inp').focus();
     }
   }
 
@@ -520,12 +562,19 @@
     else if (checked.get(model.id)) { $('ver').classList.add('on'); $('verT').textContent = '✓ Verified'; }
   };
   $('form').addEventListener('submit', e => { e.preventDefault(); send($('inp').value); });
+  $('imgB').onclick = () => $('imgF').click();
+  $('imgF').onchange = e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) takeImage(f); };
+  $('imgX').onclick = () => { pend = null; showPend(); };
+  $('inp').addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); takeImage(f); } });
+  ['dragenter', 'dragover'].forEach(n => $('form').addEventListener(n, e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); $('form').classList.add('drop'); } }));
+  ['dragleave', 'drop'].forEach(n => $('form').addEventListener(n, () => $('form').classList.remove('drop')));
+  $('form').addEventListener('drop', e => { const f = [...(e.dataTransfer?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); takeImage(f); } });
   $('inp').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send($('inp').value); } });
   $('inp').addEventListener('input', e => { e.target.style.height = 'auto'; e.target.style.height = Math.min(160, e.target.scrollHeight) + 'px'; });
   document.querySelector('.sugs').onclick = e => { const b = e.target.closest('button'); if (b) send(b.textContent); };
   $('newc').onclick = $('wipe').onclick = () => {
     if (ctl) ctl.abort();
-    history = [];
+    history = []; pend = null; showPend();
     $('msgs').innerHTML = `<div class="empty" id="empty"><div class="orb"></div><h2 style="font-size:30px">Fresh, sealed chat.</h2><p class="muted">The last chat was wiped from this tab. There was never a copy on our side.</p></div>`;
     SM.toast('Chat wiped from this device');
   };
@@ -543,7 +592,7 @@
   }
   function freshChat(title, sub) {
     if (ctl) ctl.abort();
-    history = [];
+    history = []; pend = null; showPend();
     $('msgs').innerHTML = '';
     const d = document.createElement('div'); d.className = 'empty'; d.id = 'empty';
     d.innerHTML = '<div class="orb"></div><h2 style="font-size:30px"></h2><p class="muted"></p>';

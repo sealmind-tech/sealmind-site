@@ -17,7 +17,7 @@
 
 | | |
 |---|---|
-| Message content | 🔒 sealed, cannot read |
+| Message content and images | 🔒 sealed, cannot read |
 | AI answer | 🔒 sealed, cannot read |
 | Chat history | stays on your device only |
 | Message size and time | visible to relay |
@@ -28,6 +28,7 @@
 
 - **Private chat:** 20 free messages a day, no account, no email
 - **Five open models** to choose from
+- **Images:** add a photo or screenshot to your question. It is shrunk and re-encoded in your browser (which also drops metadata like GPS), then sealed with your message.
 - **Agents:** build your own assistant with custom instructions, or start from a template. Saved in your browser.
 - **Proof page:** the latest enclave checks, to compare with the check your own browser ran
 - **Credits:** pay with ETH or USDC for more messages. Unused credits can be refunded within 90 days, only to the wallet that paid.

@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/sm.css?v=l4">
+<link rel="stylesheet" href="assets/sm.css?v=l5">
 </head>
 <body data-page="pricing.html">
 <main>
@@ -54,7 +54,7 @@
       </tbody></table></div>
     <div class="grid g2" style="margin-top:18px">
       <div class="card rv" style="padding:22px"><h3>Where the price comes from</h3><p class="muted">The enclave provider's list price, times 1.5. The extra pays for the relay, the free messages and running SealMind.</p></div>
-      <div class="card rv d1" style="padding:22px"><h3>Why it's an estimate</h3><p class="muted">We can't read your messages, so we can't count tokens exactly. The relay estimates them from the size of the sealed request and the number of streamed pieces in the answer. Very long answers are cut.</p></div>
+      <div class="card rv d1" style="padding:22px"><h3>Why it's an estimate</h3><p class="muted">We can't read your messages, so we can't count tokens exactly. The relay estimates them from the size of the sealed request and the number of streamed pieces in the answer. Very long answers are cut. Images count by their sealed size, so a photo costs more than a short question. The chat shrinks each image in your browser first (about 1024 px) to keep that low.</p></div>
     </div>
     <p class="muted small" style="margin-top:12px">Example: a 1,000-token question with a 500-token answer on GLM-5.3 Flash costs about $0.0005. Context is the model's maximum; the chat sends only your recent messages.</p>
   </div></section>
@@ -85,8 +85,8 @@
   </div></section>
 </main>
 
-<script src="assets/sm.js?v=l4"></script>
-<script src="assets/bg.js?v=l4"></script>
+<script src="assets/sm.js?v=l5"></script>
+<script src="assets/bg.js?v=l5"></script>
 <script>
 (() => {
   const st = [...document.querySelectorAll('#psteps .step')];
