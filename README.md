@@ -6,6 +6,8 @@
 
 🌐 **[sealmind.tech](https://sealmind.tech)** · 𝕏 [@sealmind_tech](https://x.com/sealmind_tech)
 
+**SEAL token (Robinhood Chain):** `0xac540d72831b579aD6f09E4AE84aEeF8d14188B9`
+
 ---
 
 ## How it works
