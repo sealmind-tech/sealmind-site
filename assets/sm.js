@@ -26,7 +26,7 @@ const SM = (() => {
       <a class="brand" href="index.html">${logo}<span>SealMind</span></a>
       <nav class="menu" id="menu">${PAGES.map(([u, l, k]) =>
         `<a href="${u}" class="${u === cur ? 'on' : ''} ${k || ''}">${k === 'ai' ? '<i class="dot"></i>' : ''}${l}</a>`).join('')}
-        <button class="btn ghost sm wallet" id="wbtn" type="button"><i class="ld"></i>Closed test</button>
+        <button class="btn ghost sm wallet" id="wbtn" type="button"><i class="ld"></i>Live</button>
       </nav>
       <button class="burger" id="burger" aria-label="Menu" type="button"><span></span></button>
     </div>`;
@@ -40,14 +40,13 @@ const SM = (() => {
       f.innerHTML = `<div class="wrap">
         <div><div class="brand" style="font-size:17px">${logo}<span>SealMind</span></div>
         <p style="margin:12px 0 0;max-width:42ch">Private AI chat and API. Encrypted in your browser, opened only inside a verified GPU enclave.</p>
-        <p class="mono small" style="margin:10px 0 0">Closed test · invite only</p></div>
+        <p class="mono small" style="margin:10px 0 0">Open to everyone · free daily</p></div>
         <div class="fcols"><nav>${PAGES.map(([u, l]) => `<a href="${u}">${l}</a>`).join('')}</nav>
         <nav><a href="terms.html#t-about">Terms</a><a href="terms.html#u-rules">Acceptable use</a><a href="terms.html#p-see">Privacy</a></nav></div>
       </div>`;
       document.body.append(f);
       const p = document.createElement('div');
-      p.className = 'demo-pill'; p.innerHTML = '<i></i>Closed test · invite only';
-      document.body.append(p);
+      void 0;
     }
 
     const t = document.createElement('div'); t.className = 'toast'; t.id = 'toast'; document.body.append(t);
@@ -117,12 +116,12 @@ const SM = (() => {
   function status() {
     const row = (t, d, live) => `<li class="${live ? 'done' : ''}"><span class="b">${live ? '✓' : '…'}</span><div><b>${t}</b> <span class="tag ${live ? 'ok' : 'warn'}">${live ? 'live' : 'not live yet'}</span><div class="small muted">${d}</div></div></li>`;
     modal(`<h3>What is live today</h3>
-      <p class="muted small">SealMind is in a closed test. Here is exactly what works and what does not yet.</p>
+      <p class="muted small">Here is exactly what works today.</p>
       <ul class="flow">
-        ${row('Private AI chat', 'Invite code needed. Free messages every day. 5 models.', true)}
+        ${row('Private AI chat', 'Open to everyone. Free messages every day. 5 models.', true)}
         ${row('Enclave checks in your browser', 'Hardware report, GPU mode, key and answer signature.', true)}
         ${row('Credits', 'ETH or USDC on 6 networks, signed in your own wallet.', true)}
-        ${row('Open access for everyone', 'Invite code still needed.', false)}
+        ${row('Agents', 'Build a private agent with no code, then use it from code.', true)}
         ${row('Developer API and SDK', 'API keys paid from credits. One-file Node.js SDK and local proxy.', true)}
         ${row('Public proof log', 'Enclave identities recorded every 30 minutes, on the Proof page.', true)}
       </ul>
