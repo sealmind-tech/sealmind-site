@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>SealMind</title>
-<meta name="claude:search" content="Prototype website for SealMind, a private AI chat app and developer API. Six pages: home with an animated message pipeline, a Private AI chat demo with enclave checks and a privacy meter, a live proof log, developer docs, pricing with a cost calculator, and a safety page. Dark theme with a moving particle background.">
+<meta name="claude:search" content="SealMind, a private AI chat in a closed test. Home with an animated message pipeline, a live Private AI chat with enclave checks and a privacy meter, a live proof log, developer docs, pricing with a cost calculator, and a safety page. Dark theme with a moving particle background.">
 <meta name="description" content="Private AI chat and API. Your message is encrypted in your browser and only opens inside a verified GPU enclave.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,7 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="eyebrow rv">● Private AI · prototype</span>
+        <span class="eyebrow rv">● Private AI · closed test</span>
         <h1 class="rv d1">Talk to AI.<br><span class="grad">Nobody else can read it.</span></h1>
         <p class="lead rv d2">Your message is encrypted in your browser and only opens inside a verified GPU enclave. Not us, not the cloud, not the relay in between. Your browser checks the enclave before every message.</p>
         <div class="cta rv d3">
@@ -28,7 +28,7 @@
         </div>
         <div class="trust rv d4">
           <span><b>No account</b> needed</span>
-          <span><b>10 free</b> messages a day</span>
+          <span><b>10 free</b> messages a day · invite only</span>
           <span><b>End-to-end</b> encrypted to the enclave</span>
         </div>
       </div>
@@ -105,10 +105,10 @@
     <div class="card rv"><div class="muted small">Words the relay can read</div><div class="v grad" data-count="0">0</div></div>
     <div class="card rv d1"><div class="muted small">Free messages a day</div><div class="v" data-count="10">0</div></div>
     <div class="card rv d2"><div class="muted small">Enclave checks per message</div><div class="v" data-count="4">0</div></div>
-    <div class="card rv d3"><div class="muted small">Models at launch (planned)</div><div class="v" data-count="4">0</div></div>
+    <div class="card rv d3"><div class="muted small">Models in the closed test</div><div class="v" data-count="3">0</div></div>
   </div></section>
 
-  <div class="marquee"><div class="mtrack"><span class="chip"><i style="background:#3cf2c0"></i>GPT-OSS</span><span class="chip"><i style="background:#8f7dff"></i>Gemma 4</span><span class="chip"><i style="background:#3cf2c0"></i>DeepSeek V4.1 Flash</span><span class="chip"><i style="background:#ffb547"></i>Kimi K3.1 Pro</span><span class="chip"><i style="background:#8f7dff"></i>Browser sealing</span><span class="chip"><i style="background:#3cf2c0"></i>Enclave checks</span><span class="chip"><i style="background:#8f7dff"></i>On-chain proof</span><span class="chip"><i style="background:#3cf2c0"></i>No account</span><span class="chip"><i style="background:#ffb547"></i>Safety in enclave</span><span class="chip"><i style="background:#3cf2c0"></i>GPT-OSS</span><span class="chip"><i style="background:#8f7dff"></i>Gemma 4</span><span class="chip"><i style="background:#3cf2c0"></i>DeepSeek V4.1 Flash</span><span class="chip"><i style="background:#ffb547"></i>Kimi K3.1 Pro</span><span class="chip"><i style="background:#8f7dff"></i>Browser sealing</span><span class="chip"><i style="background:#3cf2c0"></i>Enclave checks</span><span class="chip"><i style="background:#8f7dff"></i>On-chain proof</span><span class="chip"><i style="background:#3cf2c0"></i>No account</span><span class="chip"><i style="background:#ffb547"></i>Safety in enclave</span></div></div>
+  <div class="marquee"><div class="mtrack"><span class="chip"><i style="background:#3cf2c0"></i>GLM-5.3 Flash</span><span class="chip"><i style="background:#8f7dff"></i>DeepSeek V4.1 Flash</span><span class="chip"><i style="background:#3cf2c0"></i>Qwen3.6 35B</span><span class="chip"><i style="background:#8f7dff"></i>Browser sealing</span><span class="chip"><i style="background:#3cf2c0"></i>Enclave checks</span><span class="chip"><i style="background:#ffb547"></i>Signed answers</span><span class="chip"><i style="background:#3cf2c0"></i>No account</span><span class="chip"><i style="background:#8f7dff"></i>Closed test</span><span class="chip"><i style="background:#3cf2c0"></i>GLM-5.3 Flash</span><span class="chip"><i style="background:#8f7dff"></i>DeepSeek V4.1 Flash</span><span class="chip"><i style="background:#3cf2c0"></i>Qwen3.6 35B</span><span class="chip"><i style="background:#8f7dff"></i>Browser sealing</span><span class="chip"><i style="background:#3cf2c0"></i>Enclave checks</span><span class="chip"><i style="background:#ffb547"></i>Signed answers</span><span class="chip"><i style="background:#3cf2c0"></i>No account</span><span class="chip"><i style="background:#8f7dff"></i>Closed test</span></div></div>
   <div class="ticker" aria-hidden="true"><div class="run" id="tk"></div></div>
 
   <section class="band">
@@ -123,13 +123,13 @@
         <div class="card feat rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg></div>
           <h3>Opened only in the enclave</h3><p>The model runs inside a confidential GPU enclave. The key to open your message only exists in that sealed hardware.</p></div>
         <div class="card feat rv d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
-          <h3>Checked before you send</h3><p>Your browser verifies the enclave's hardware report and code hash against a public log. If anything is off, nothing is sent.</p></div>
+          <h3>Checked before you send</h3><p>Your browser verifies the enclave's hardware report, GPU mode and encryption key. If anything is off, nothing is sent.</p></div>
         <div class="card feat rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2"/></svg></div>
-          <h3>Proof on chain</h3><p>Every enclave check gets a short record on Robinhood Chain, so anyone can look back at what was verified and when.</p></div>
+          <h3>Signed answers</h3><p>Every answer is signed inside the enclave. Your browser checks the signature and shows it next to the answer.</p></div>
         <div class="card feat rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-          <h3>No account, no history</h3><p>Start chatting right away. Chats stay on your device. We keep no copy of your conversations, because we can't read them.</p></div>
+          <h3>No account, no history</h3><p>No email or sign up, just an invite code during the test. Chats stay in your tab. We keep no copy, because we can't read them.</p></div>
         <div class="card feat rv d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg></div>
-          <h3>API for builders</h3><p>OpenAI-style endpoints with an SDK that does the checking and sealing for you. Pay as you go from a prepaid ETH balance.</p></div>
+          <h3>API for builders <span class="tag warn">not live yet</span></h3><p>Planned: OpenAI-style endpoints with an SDK that does the checking and sealing inside your app.</p></div>
       </div>
     </div>
   </section>
@@ -138,7 +138,7 @@
     <div class="wrap">
       <div class="sec-head"><div><span class="eyebrow rv">How it works</span><h2 class="rv d1" style="margin-top:16px">Four steps, every message.</h2></div></div>
       <div class="steps" id="steps">
-        <div class="step rv"><div class="n">1</div><h3>Verify</h3><p>Your browser checks the enclave's hardware report and code hash.</p></div>
+        <div class="step rv"><div class="n">1</div><h3>Verify</h3><p>Your browser checks the enclave's hardware report, GPU mode and key.</p></div>
         <div class="step rv d1"><div class="n">2</div><h3>Seal</h3><p>The message is encrypted to a key that only lives inside that enclave.</p></div>
         <div class="step rv d2"><div class="n">3</div><h3>Relay</h3><p>Our relay forwards ciphertext. It can't open it, and it doesn't store it.</p></div>
         <div class="step rv d3"><div class="n">4</div><h3>Answer</h3><p>The model replies, sealed back to you and signed by the enclave.</p></div>
@@ -160,8 +160,8 @@
         <div class="card rv d1"><h3 style="color:var(--amber)">Visible to run the service</h3>
           <ul>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="#ffb547" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/></svg>Message size, time and which model</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="#ffb547" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/></svg>Your API key or session token, for limits and billing</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="#ffb547" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/></svg>Top ups on chain are public (wallet and amount)</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#ffb547" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/></svg>Your session token and IP address, for the daily limit</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#ffb547" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/></svg>Which model you picked</li>
           </ul></div>
       </div>
     </div>
@@ -186,7 +186,7 @@
     <div>
       <span class="eyebrow rv">Live preview</span>
       <h2 class="rv d1" style="margin:16px 0 14px">See a private chat,<br>start to finish.</h2>
-      <p class="lead rv d2">Every message shows what happened to it: sealed in your browser, passed through the relay as ciphertext, opened only inside the enclave, checked for safety, sealed back.</p>
+      <p class="lead rv d2">Every message shows what happened to it: sealed in your browser, passed through the relay as ciphertext, opened only inside the enclave, signed and sealed back.</p>
       <ul class="plist rv d3">
         <li><b>1</b>Enclave verified before the first word</li>
         <li><b>2</b>Ciphertext only, all the way through the relay</li>
@@ -212,8 +212,8 @@
         <tr><td>Who can read your messages</td><td><span class="x">✕</span> The provider and its staff</td><td><span class="v">✓</span> Only the verified enclave</td></tr>
         <tr><td>Chat history</td><td><span class="x">✕</span> Stored on their servers</td><td><span class="v">✓</span> Stays on your device</td></tr>
         <tr><td>Used to train models</td><td><span class="x">✕</span> Often, unless you opt out</td><td><span class="v">✓</span> Can't be, it's sealed</td></tr>
-        <tr><td>Proof of what runs</td><td><span class="x">✕</span> Trust their word</td><td><span class="v">✓</span> Hardware report + public log</td></tr>
-        <tr><td>Account needed</td><td><span class="x">✕</span> Email, phone, card</td><td><span class="v">✓</span> None. Wallet only to pay</td></tr>
+        <tr><td>Proof of what runs</td><td><span class="x">✕</span> Trust their word</td><td><span class="v">✓</span> Hardware report checked in your browser</td></tr>
+        <tr><td>Account needed</td><td><span class="x">✕</span> Email, phone, card</td><td><span class="v">✓</span> None. Invite code during the test</td></tr>
         <tr><td>Key exchange</td><td><span class="x">–</span> Classic TLS</td><td><span class="v">✓</span> End-to-end to the enclave</td></tr>
       </tbody></table></div>
   </div></section>
@@ -226,7 +226,7 @@
         <button class="on" data-i="0" type="button"><i>01</i>Your browser</button>
         <button data-i="1" type="button"><i>02</i>Relay</button>
         <button data-i="2" type="button"><i>03</i>GPU enclave</button>
-        <button data-i="3" type="button"><i>04</i>Robinhood Chain</button>
+        <button data-i="3" type="button"><i>04</i>Signature check</button>
       </div>
       <div class="st-panel card" id="stp"></div>
     </div>
@@ -235,37 +235,35 @@
   <!-- models -->
   <section class="band" style="padding-top:0"><div class="wrap">
     <div class="sec-head"><div><span class="eyebrow rv">Models</span><h2 class="rv d1" style="margin-top:16px">Pick the brain you need.</h2></div>
-      <a class="btn ghost rv d2" href="pricing.html">See prices</a></div>
-    <div class="grid g4 models">
-      <div class="card mdl rv"><span class="tag ok">free tier</span><h3>GPT-OSS</h3><p>Fast everyday answers. The default.</p>
-        <div class="bars"><label>Speed</label><span><i style="--w:92%"></i></span><label>Depth</label><span><i style="--w:62%"></i></span></div></div>
-      <div class="card mdl rv d1"><span class="tag ok">free tier</span><h3>Gemma 4</h3><p>Light and quick for short tasks.</p>
-        <div class="bars"><label>Speed</label><span><i style="--w:88%"></i></span><label>Depth</label><span><i style="--w:55%"></i></span></div></div>
-      <div class="card mdl rv d2"><span class="tag">paid</span><h3>DeepSeek V4.1 Flash</h3><p>Smarter reasoning, still affordable.</p>
-        <div class="bars"><label>Speed</label><span><i style="--w:74%"></i></span><label>Depth</label><span><i style="--w:80%"></i></span></div></div>
-      <div class="card mdl rv d3"><span class="tag vi">premium</span><h3>Kimi K3.1 Pro</h3><p>The heavy lifter for long, hard work.</p>
-        <div class="bars"><label>Speed</label><span><i style="--w:55%"></i></span><label>Depth</label><span><i style="--w:95%"></i></span></div></div>
+      <a class="btn ghost rv d2" href="pricing.html">Plans</a></div>
+    <div class="grid g3 models">
+      <div class="card mdl rv"><span class="tag ok">free · closed test</span><h3>GLM-5.3 Flash</h3><p>Fast everyday answers. The default.</p>
+        <div class="kv small"><span>context</span><span>1M tokens</span><span>runs in</span><span>GPU enclave</span></div></div>
+      <div class="card mdl rv d1"><span class="tag ok">free · closed test</span><h3>DeepSeek V4.1 Flash</h3><p>Reasoning and code.</p>
+        <div class="kv small"><span>context</span><span>1M tokens</span><span>runs in</span><span>GPU enclave</span></div></div>
+      <div class="card mdl rv d2"><span class="tag ok">free · closed test</span><h3>Qwen3.6 35B</h3><p>Balanced speed and depth.</p>
+        <div class="kv small"><span>context</span><span>262K tokens</span><span>runs in</span><span>GPU enclave</span></div></div>
     </div>
-    <p class="muted small rv" style="margin-top:12px">Bars are a rough guide, not benchmarks.</p>
+    <p class="muted small rv" style="margin-top:12px">Paid plans and more models are not live yet.</p>
   </div></section>
 
   <!-- developers teaser -->
   <section class="band" style="padding-top:0"><div class="wrap preview">
     <div class="code rv">
-      <div class="bar"><button class="on" type="button">app.js</button></div>
+      <div class="bar"><button class="on" type="button">app.js · preview</button></div>
       <pre><span class="k">import</span> { SealMind } <span class="k">from</span> <span class="s">'@sealmind/sdk'</span>;
 
 <span class="k">const</span> ai = <span class="k">new</span> SealMind({ apiKey });
 <span class="k">const</span> res = <span class="k">await</span> ai.chat.completions.create({
-  model: <span class="s">'gpt-oss'</span>,
+  model: <span class="s">'glm-5.3-flash'</span>,
   messages: [{ role: <span class="s">'user'</span>, content: secret }],
 });
 <span class="c">// verified ✓  sealed ✓  opened only in the enclave ✓</span></pre>
     </div>
     <div>
-      <span class="eyebrow rv">For builders</span>
+      <span class="eyebrow rv">For builders · not live yet</span>
       <h2 class="rv d1" style="margin:16px 0 14px">Add private AI<br>to your app.</h2>
-      <p class="lead rv d2">OpenAI-style API. The SDK verifies and seals for you. One prepaid ETH balance for chat and API.</p>
+      <p class="lead rv d2">Planned: an OpenAI-style API with an SDK that verifies and seals for you. Not live yet.</p>
       <a class="btn ghost rv d3" href="developers.html" style="margin-top:20px">Read the developer page</a>
     </div>
   </div></section>
@@ -273,18 +271,18 @@
   <!-- live proof preview -->
   <section class="band" style="padding-top:0"><div class="wrap lproof">
     <div>
-      <span class="eyebrow rv">Live proof</span>
-      <h2 class="rv d1" style="margin:16px 0 14px">Checks happening<br>right now.</h2>
-      <p class="lead rv d2">Every time a browser verifies an enclave, a short record lands on Robinhood Chain. Model, code hash, result, time. Never the message.</p>
+      <span class="eyebrow rv">Proof</span>
+      <h2 class="rv d1" style="margin:16px 0 14px">Four checks,<br>before every message.</h2>
+      <p class="lead rv d2">Before the chat sends a word, your browser runs these checks. If one fails, nothing is sent. Run them yourself on the proof page.</p>
       <div class="lp-stats rv d3">
-        <div><b id="lpN">18,432</b><span>checks today</span></div>
-        <div><b>100%</b><span>passed</span></div>
-        <div><b>0</b><span>words stored</span></div>
+        <div><b>4</b><span>checks per message</span></div>
+        <div><b>0</b><span>words the relay can read</span></div>
+        <div><b>0</b><span>chats we store</span></div>
       </div>
-      <a class="btn ghost rv d4" href="proof.html" style="margin-top:22px">Open the proof log</a>
+      <a class="btn ghost rv d4" href="proof.html" style="margin-top:22px">Run the checks yourself</a>
     </div>
     <div class="card lp-feed rv d2">
-      <div class="lp-head"><span><i class="lp-dot"></i>Live feed</span><span class="mono small muted">demo data · UTC</span></div>
+      <div class="lp-head"><span><i class="lp-dot"></i>What your browser checks</span><span class="mono small muted">every message</span></div>
       <ul id="lpf"></ul>
     </div>
   </div></section>
@@ -297,16 +295,16 @@
       <details open><summary>Can SealMind read my chats?</summary><p>No. Messages are sealed in your browser to a key that only exists inside the verified enclave. Our relay only sees ciphertext, plus the size, time and your session token.</p></details>
       <details><summary>What is an enclave?</summary><p>A sealed area of the computer, protected by the processor and GPU hardware. Even the cloud operator can't look inside while it runs. Your browser checks a signed hardware report before sending anything.</p></details>
       <details><summary>Is it 100% safe?</summary><p>No system is. Confidential computing lowers the risk a lot, but hardware bugs and stolen devices are still possible. We'd rather say that plainly.</p></details>
-      <details><summary>Do I need an account?</summary><p>No. You get free messages without signing up. To pay for more, you connect a wallet and top up an exact amount of ETH.</p></details>
+      <details><summary>Do I need an account?</summary><p>No. During the closed test you only need an invite code. You get 10 free messages a day. Paid plans are not live yet.</p></details>
       <details><summary>Is the encryption quantum-resistant?</summary><p>Not yet. Today your message is sealed with X25519 and XChaCha20-Poly1305 to a key that lives inside the enclave. If we add a quantum-resistant key exchange, we will say so here.</p></details>
-      <details><summary>When does it launch?</summary><p>Not live yet. This is a prototype. We'll announce the beta when it really works.</p></details>
+      <details><summary>Is it live?</summary><p>The private chat is live in a closed test, for people with an invite code. Paid plans, the developer API and a public proof log are not live yet.</p></details>
     </div>
   </div></section>
 
   <section class="band" style="padding-top:0">
     <div class="wrap">
       <div class="ctaband rv">
-        <div><h2>Ask something private.</h2><p class="lead" style="margin:10px 0 0">Ten free messages a day. No sign up.</p></div>
+        <div><h2>Ask something private.</h2><p class="lead" style="margin:10px 0 0">Ten free messages a day. Closed test, invite only.</p></div>
         <a class="btn pri" href="chat.html">Open Private AI</a>
       </div>
     </div>
@@ -317,11 +315,10 @@
 <script src="assets/bg.js"></script>
 <script>
 (() => {
-  // ticker of demo attestation records
-  const models = ['GPT-OSS', 'Gemma 4', 'DeepSeek V4.1 Flash', 'Kimi K3.1 Pro'];
-  const row = () => `<span>${SM.utc().slice(11)} · ${models[(Math.random()*4)|0]} · enclave <b>verified</b> · 0x${SM.hex(4)}…</span>`;
+  // ticker of plain facts (no fake records)
+  const FACTS = ['Sealed in your browser', 'X25519 + XChaCha20-Poly1305', 'Intel TDX report checked', 'GPU confidential mode checked', 'Key bound to the report', 'Answer signed by the enclave', 'Relay sees ciphertext only', 'Chats stay in your tab'];
   const tk = document.getElementById('tk');
-  const items = Array.from({length: 10}, row).join('');
+  const items = FACTS.map(f => `<span>${f} · <b>✓</b></span>`).join('');
   tk.innerHTML = items + items;
 
   // steps light up in a loop
@@ -420,7 +417,7 @@
           await SM.sleep(1200);
           const pb = b.querySelector('.pb'); pb.textContent = '';
           for (const w of txt.split(' ')) { pb.textContent += w + ' '; phb.scrollTop = phb.scrollHeight; await SM.sleep(55); }
-          b.querySelector('small').textContent = 'safety ✓ · opened on your device';
+          b.querySelector('small').textContent = 'signed ✓ · opened on your device';
         }
         phb.scrollTop = phb.scrollHeight;
         await SM.sleep(700);
@@ -435,9 +432,9 @@
   // stack tabs
   const STK = [
     ['Your browser', 'Checks the enclave, then seals your words.', ['Verifies the hardware and GPU reports', 'Encrypts to the enclave key (X25519 + XChaCha20-Poly1305)', 'Keeps your chat history on this device only'], 'sees everything · it\'s yours'],
-    ['Relay', 'Forwards sealed messages. Can\'t open them.', ['Passes ciphertext to the enclave', 'Applies rate limits and billing', 'Stores no message content'], 'sees size, time, token'],
+    ['Relay', 'Forwards sealed messages. Can\'t open them.', ['Passes ciphertext to the enclave', 'Applies the daily free limit', 'Stores no message content'], 'sees size, time, token'],
     ['GPU enclave', 'The only place your message is ever opened.', ['Runs the model in confidential memory', 'Signs the answer', 'Seals the answer back to you'], 'sees the message · nobody sees in'],
-    ['Robinhood Chain', 'Public record of every enclave check.', ['Writes model, code hash, result and time', 'Holds your prepaid ETH balance', 'Never stores message content'], 'public · no content'],
+    ['Signature check', 'Proof the answer came from the enclave.', ['The enclave signs each answer', 'Your browser fetches and checks the signature', 'The result shows next to the answer'], 'checked in your browser'],
   ];
   const stp = document.getElementById('stp');
   let si2 = 0, stTimer;
@@ -453,22 +450,22 @@
   document.querySelector('#stk .st-nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; clearInterval(stTimer); showStk(+b.dataset.i); };
   showStk(0);
 
-  // live proof feed
-  const lpf = document.getElementById('lpf'), lpN = document.getElementById('lpN');
-  const LM = ['GPT-OSS', 'Gemma 4', 'DeepSeek V4.1 Flash', 'Kimi K3.1 Pro'];
-  let lpc = 18432;
-  function lpRow(d) {
-    const li = document.createElement('li');
-    const m = LM[(Math.random() * 4) | 0];
-    li.innerHTML = `<span class="mono">${(d || new Date()).toISOString().slice(11, 19)}</span><span>${m}</span><span class="tag ok">verified</span><span class="mono small" style="color:var(--violet)">0x${SM.hex(3)}…</span>`;
-    return li;
-  }
-  for (let i = 0; i < 6; i++) lpf.append(lpRow(new Date(Date.now() - i * 3700)));
-  setInterval(() => {
-    const li = lpRow(); li.className = 'new'; lpf.prepend(li);
-    while (lpf.children.length > 6) lpf.lastChild.remove();
-    lpc += 1 + ((Math.random() * 3) | 0); lpN.textContent = lpc.toLocaleString('en-US');
-  }, 2400);
+  // check list that lights up in a loop (what the browser really checks)
+  const lpf = document.getElementById('lpf');
+  const CK = [['Gateway hardware report', 'Intel TDX'], ['Model enclave report', 'signed by the chip'], ['GPU confidential mode', 'on'], ['Encryption key bound to the report', 'Ed25519']];
+  lpf.classList.add('ck');
+  lpf.innerHTML = CK.map(([a, b]) => `<li><span>${a}<small class="mono muted">${b}</small></span><span class="tag">waiting</span></li>`).join('');
+  const lis = [...lpf.children];
+  (async () => {
+    for (;;) {
+      lis.forEach(l => { const t = l.querySelector('.tag'); t.className = 'tag'; t.textContent = 'waiting'; });
+      for (const l of lis) {
+        const t = l.querySelector('.tag'); t.className = 'tag vi'; t.textContent = 'checking…'; await SM.sleep(650);
+        t.className = 'tag ok'; t.textContent = 'verified ✓'; l.classList.remove('new'); void l.offsetWidth; l.classList.add('new');
+      }
+      await SM.sleep(2600);
+    }
+  })();
   stTimer = setInterval(() => showStk((si2 + 1) % 4), 4500);
 })();
 </script>

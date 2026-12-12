@@ -61,7 +61,26 @@
   }
   const lit = (i, on) => $('nd' + i).classList.toggle('lit', on);
   function tag(text, cls) { const s = document.createElement('span'); s.className = 'tag' + (cls ? ' ' + cls : ''); s.textContent = text; return s; }
-  function setMeta(node, ...tags) { const m = node.querySelector('.meta'); m.replaceChildren(...tags); }
+  function setMeta(node, ...tags) {
+    const m = node.querySelector('.meta');
+    tags.forEach((t, i) => { t.classList.add('in'); t.style.animationDelay = (i * 70) + 'ms'; if (/signed by enclave/.test(t.textContent)) t.classList.add('shine'); });
+    m.replaceChildren(...tags);
+  }
+  const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // "sealing" effect: the bubble briefly turns into cipher text, then back
+  async function sealFx(bub, text) {
+    if (REDUCE || text.length > 600) return;
+    const H = '0123456789abcdef';
+    bub.classList.add('sealing');
+    for (let f = 0; f < 7; f++) {
+      let out = '';
+      for (const ch of text) out += /\s/.test(ch) ? ch : H[(Math.random() * 16) | 0];
+      bub.textContent = out;
+      await new Promise(r => setTimeout(r, 55));
+    }
+    bub.textContent = text;
+    bub.classList.remove('sealing'); bub.classList.add('sealed');
+  }
   function addMsg(role, text) {
     $('empty')?.remove();
     const d = document.createElement('div');
@@ -162,11 +181,15 @@
 
     const me = addMsg('me', text);
     setMeta(me, tag('sealing in this browser…', 'vi'));
+    sealFx(me.querySelector('.bub'), text);
+    $('send').classList.remove('lockfx'); void $('send').offsetWidth; $('send').classList.add('lockfx');
+    $('pipe').classList.add('busy');
     history.push({ role: 'user', content: text });
     const msgs = [{ role: 'system', content: SYSTEM }, ...history.slice(-12)];
 
     const aiMsg = addMsg('ai', '');
     aiMsg.querySelector('.bub').innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+    aiMsg.classList.add('think');
     setMeta(aiMsg, tag('waiting for the enclave…', 'vi'));
     lit(1, true); packet($('k1'), 1).then(() => { lit(2, true); return packet($('k2'), 1); });
     const t0 = performance.now();
@@ -176,8 +199,8 @@
       const r = await client().chat({
         model: model.id, messages: msgs, signal: ctl.signal,
         onDelta: (_, full) => {
-          if (first) { first = false; setMeta(me, tag('sealed · E2EE v4', 'ok'), tag('X25519 + XChaCha20-Poly1305')); setMeta(aiMsg, tag('opening on your device…', 'vi')); packet($('k2'), -1).then(() => packet($('k1'), -1)); }
-                    const b = aiMsg.querySelector('.bub'); b.textContent = full.replace(/^\s+/, '');
+          if (first) { first = false; aiMsg.classList.remove('think'); aiMsg.querySelector('.bub').classList.add('stream'); setMeta(me, tag('sealed · E2EE v4', 'ok'), tag('X25519 + XChaCha20-Poly1305')); setMeta(aiMsg, tag('opening on your device…', 'vi')); packet($('k2'), -1).then(() => packet($('k1'), -1)); }
+          const b = aiMsg.querySelector('.bub'); b.textContent = full.replace(/^\s+/, '');
           $('msgs').scrollTop = $('msgs').scrollHeight;
         },
       });
@@ -209,6 +232,8 @@
       if (e?.status === 401) { token = null; store.set('sm_tok', null); ai = null; }
       if (e?.status === 429) { free = 0; saveQ(); renderQuota(); }
     } finally {
+      aiMsg.classList.remove('think'); aiMsg.querySelector('.bub').classList.remove('stream');
+      $('pipe').classList.remove('busy');
       lit(1, false); lit(2, false);
       busy = false; ctl = null; $('send').disabled = false; $('inp').focus();
     }
@@ -218,6 +243,7 @@
   $('models').onclick = e => {
     const b = e.target.closest('.model'); if (!b || busy) return;
     model = MODELS.find(m => m.id === b.dataset.id); renderModels();
+    document.querySelector('#models .model.on')?.classList.add('pick');
     SM.toast(model.name + ' selected');
     $('side').classList.remove('show');
     if (!checked.has(model.id)) verify();

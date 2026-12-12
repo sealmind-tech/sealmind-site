@@ -1,4 +1,4 @@
-// SealMind shared shell: header, footer, page transitions, reveal, wallet demo, toast.
+// SealMind shared shell: header, footer, page transitions, reveal, status panel, toast.
 const SM = (() => {
   const PAGES = [
     ['index.html', 'Home'],
@@ -25,7 +25,7 @@ const SM = (() => {
       <a class="brand" href="index.html">${logo}<span>SealMind</span></a>
       <nav class="menu" id="menu">${PAGES.map(([u, l, k]) =>
         `<a href="${u}" class="${u === cur ? 'on' : ''} ${k || ''}">${k === 'ai' ? '<i class="dot"></i>' : ''}${l}</a>`).join('')}
-        <button class="btn ghost sm wallet" id="wbtn" type="button">Connect wallet</button>
+        <button class="btn ghost sm wallet" id="wbtn" type="button"><i class="ld"></i>Closed test</button>
       </nav>
       <button class="burger" id="burger" aria-label="Menu" type="button"><span></span></button>
     </div>`;
@@ -39,19 +39,19 @@ const SM = (() => {
       f.innerHTML = `<div class="wrap">
         <div><div class="brand" style="font-size:17px">${logo}<span>SealMind</span></div>
         <p style="margin:12px 0 0;max-width:42ch">Private AI chat and API. Encrypted in your browser, opened only inside a verified GPU enclave.</p>
-        <p class="mono small" style="margin:10px 0 0">Prototype · not live yet · hello@sealmind.tech</p></div>
+        <p class="mono small" style="margin:10px 0 0">Closed test · invite only · paid plans not live yet</p></div>
         <div class="fcols"><nav>${PAGES.map(([u, l]) => `<a href="${u}">${l}</a>`).join('')}</nav>
         <nav><a href="terms.html#t-about">Terms</a><a href="terms.html#u-rules">Acceptable use</a><a href="terms.html#p-see">Privacy</a></nav></div>
       </div>`;
       document.body.append(f);
       const p = document.createElement('div');
-      p.className = 'demo-pill'; p.innerHTML = '<i></i>Demo · test data';
+      p.className = 'demo-pill'; p.innerHTML = '<i></i>Closed test · invite only';
       document.body.append(p);
     }
 
     const t = document.createElement('div'); t.className = 'toast'; t.id = 'toast'; document.body.append(t);
     document.getElementById('burger').onclick = () => document.getElementById('menu').classList.toggle('open');
-    document.getElementById('wbtn').onclick = () => wallet();
+    document.getElementById('wbtn').onclick = () => status();
   }
 
   function toast(msg) {
@@ -103,7 +103,6 @@ const SM = (() => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const utc = d => (d || new Date()).toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
 
-  let wallet_addr = null;
   function modal(html) {
     let m = document.getElementById('modal');
     if (!m) { m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; document.body.append(m); }
@@ -114,62 +113,20 @@ const SM = (() => {
     return m;
   }
 
-  function wallet() {
-    if (wallet_addr) return topup();
-    const m = modal(`<h3>Connect wallet</h3>
-      <p class="muted small">Demo only. No real wallet is opened and nothing is signed.</p>
-      <ul class="flow"><li class="act"><span class="b">1</span>Pick a wallet in your browser</li><li><span class="b">2</span>Approve connection (no gas)</li></ul>
-      <button class="btn pri" style="width:100%" id="wgo" type="button">Connect demo wallet</button>`);
-    m.querySelector('#wgo').onclick = async () => {
-      const li = m.querySelectorAll('.flow li');
-      li[0].className = 'done'; li[1].className = 'act'; await sleep(700); li[1].className = 'done';
-      wallet_addr = '0x' + hex(20);
-      const b = document.getElementById('wbtn');
-      b.textContent = wallet_addr.slice(0, 6) + '…' + wallet_addr.slice(-4) + ' · 0.0000 ETH';
-      m.classList.remove('open');
-      toast('Demo wallet connected');
-      document.dispatchEvent(new CustomEvent('sm:wallet', { detail: wallet_addr }));
-    };
-  }
-
-  function topup() {
-    const m = modal(`<h3>Top up balance</h3>
-      <p class="muted small">Exact amount only. Funds go to the SealMind balance contract on Robinhood Chain. Demo values, nothing is sent.</p>
-      <div class="field"><label for="amt">Amount (ETH)</label><input id="amt" inputmode="decimal" value="0.005"></div>
+  function status() {
+    const row = (t, d, live) => `<li class="${live ? 'done' : ''}"><span class="b">${live ? '✓' : '…'}</span><div><b>${t}</b> <span class="tag ${live ? 'ok' : 'warn'}">${live ? 'live' : 'not live yet'}</span><div class="small muted">${d}</div></div></li>`;
+    modal(`<h3>What is live today</h3>
+      <p class="muted small">SealMind is in a closed test. Here is exactly what works and what does not yet.</p>
       <ul class="flow">
-        <li class="act"><span class="b">1</span><div><b>Prepare</b><div class="small muted">Build the deposit call for this exact amount</div></div></li>
-        <li><span class="b">2</span><div><b>Simulate</b><div class="small muted">Dry run on chain, show the result first</div></div></li>
-        <li><span class="b">3</span><div><b>You sign</b><div class="small muted">Only you approve it in your wallet</div></div></li>
+        ${row('Private AI chat', 'Invite code needed. 10 free messages a day. 3 models.', true)}
+        ${row('Enclave checks in your browser', 'Hardware report, GPU mode, key and answer signature.', true)}
+        ${row('Paid plans', 'No payments are taken today.', false)}
+        ${row('Developer API and SDK', 'No public API keys yet.', false)}
+        ${row('Public proof log', 'Checks are shown in your browser only.', false)}
       </ul>
-      <div id="sim"></div>
-      <button class="btn pri" style="width:100%;margin-top:14px" id="tgo" type="button">Prepare</button>`);
-    const li = m.querySelectorAll('.flow li'), go = m.querySelector('#tgo'), sim = m.querySelector('#sim');
-    let step = 0;
-    go.onclick = async () => {
-      const amt = parseFloat(m.querySelector('#amt').value) || 0;
-      if (amt <= 0) return toast('Enter an amount above 0');
-      go.disabled = true;
-      if (step === 0) {
-        await sleep(600); li[0].className = 'done'; li[1].className = 'act'; go.textContent = 'Simulate'; step = 1;
-      } else if (step === 1) {
-        go.textContent = 'Simulating…'; await sleep(1100);
-        sim.innerHTML = `<div class="kv"><span>call</span><span>deposit()</span><span>value</span><span>${amt} ETH</span>
-          <span>est. gas</span><span>0.0000041 ETH</span><span>balance after</span><span>${amt} ETH</span><span>result</span><span style="color:var(--mint)">success</span></div>`;
-        li[1].className = 'done'; li[2].className = 'act'; go.textContent = 'Sign in wallet'; step = 2;
-      } else {
-        go.textContent = 'Waiting for signature…'; await sleep(1200);
-        li[2].className = 'done'; go.textContent = 'Done'; step = 3;
-        document.getElementById('wbtn').textContent = wallet_addr.slice(0, 6) + '…' + wallet_addr.slice(-4) + ' · ' + amt.toFixed(4) + ' ETH';
-        document.dispatchEvent(new CustomEvent('sm:topup', { detail: amt }));
-        toast('Demo top up: ' + amt + ' ETH');
-        setTimeout(() => m.classList.remove('open'), 900);
-        return;
-      }
-      go.disabled = false;
-    };
+      <a class="btn pri" style="width:100%;margin-top:14px" href="chat.html">Open Private AI</a>`);
   }
 
-  // boxes feel alive: gentle float, mouse light + tilt, one box glows at a time, smooth FAQ
   let aliveOn = false;
   function alive() {
     if (aliveOn) return; aliveOn = true;
@@ -273,5 +230,5 @@ const SM = (() => {
   addEventListener('DOMContentLoaded', () => { reveal(); counters(); alive(); typeOnView(); });
   if (document.readyState !== 'loading') { reveal(); counters(); alive(); typeOnView(); }
 
-  return { type, toast, hex, sleep, utc, modal, wallet, topup, copy, get addr() { return wallet_addr; } };
+  return { type, toast, hex, sleep, utc, modal, status, copy };
 })();

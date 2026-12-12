@@ -13,40 +13,53 @@
 <body data-page="proof.html">
 <main>
   <section class="phead"><div class="wrap">
-    <span class="eyebrow rv">Proof · public record</span>
-    <h1 class="rv d1">Don't trust us.<br><span class="grad">Check the record.</span></h1>
-    <p class="lead rv d2">Each time a browser verifies an enclave, a short record goes on Robinhood Chain: which model, which code hash, the result and the time. No message content, ever.</p>
+    <span class="eyebrow rv">Proof · checked in your browser</span>
+    <h1 class="rv d1">Don't trust us.<br><span class="grad">Check it yourself.</span></h1>
+    <p class="lead rv d2">This page runs the same enclave checks as the chat, right now, in your browser. The results below are real, not demo data. Nothing you type is sent.</p>
   </div></section>
 
   <section style="padding-block:20px 10px"><div class="wrap">
     <div class="grid g4">
-      <div class="card stat rv"><div class="muted small">Checks today (demo)</div><div class="v" data-count="18432">0</div><div class="d">▲ live counter</div></div>
-      <div class="card stat rv d1"><div class="muted small">Passed</div><div class="v" data-count="100" data-suf="%" data-dec="0">0</div><div class="d">0 failed in 24h</div></div>
-      <div class="card stat rv d2"><div class="muted small">Code versions in use</div><div class="v" data-count="4">0</div><div class="d">all in the public log</div></div>
-      <div class="card stat rv d3"><div class="muted small">Last record</div><div class="v mono" id="last" style="font-size:24px">—</div><div class="d">UTC</div></div>
+      <div class="card stat rv"><div class="muted small">Gateway hardware</div><div class="v" id="sG" style="font-size:26px">…</div><div class="d mono" id="sGd">checking</div></div>
+      <div class="card stat rv d1"><div class="muted small">Model enclave</div><div class="v" id="sM" style="font-size:26px">…</div><div class="d mono" id="sMd">checking</div></div>
+      <div class="card stat rv d2"><div class="muted small">GPU confidential mode</div><div class="v" id="sP" style="font-size:26px">…</div><div class="d mono" id="sPd">checking</div></div>
+      <div class="card stat rv d3"><div class="muted small">Last check</div><div class="v mono" id="last" style="font-size:24px">—</div><div class="d">UTC · this browser</div></div>
     </div>
   </div></section>
 
-  <section class="band" style="padding-top:40px"><div class="wrap">
-    <div class="sec-head">
-      <div><h2 class="rv">Live check log</h2><p class="muted rv d1">New rows appear as checks happen. Click a row for details. Demo data.</p></div>
-      <div class="rv d2" style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn ghost sm" id="pause" type="button">Pause</button>
-        <select id="filter" class="btn ghost sm" style="appearance:none;background:rgba(255,255,255,.03)">
-          <option value="">All models</option><option>GPT-OSS</option><option>Gemma 4</option><option>DeepSeek V4.1 Flash</option><option>Kimi K3.1 Pro</option>
-        </select>
+  <section class="band" style="padding-top:40px"><div class="wrap grid g2" style="align-items:start">
+    <div class="card rv" style="padding:26px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <h3 style="margin:0">Run a check</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="pm" class="btn ghost sm" style="appearance:none;background:rgba(255,255,255,.03)" aria-label="Model">
+            <option value="z-ai/glm-5.3-flash">GLM-5.3 Flash</option>
+            <option value="deepseek-ai/DeepSeek-V4.1-Flash-1017">DeepSeek V4.1 Flash</option>
+            <option value="Qwen/Qwen3.6-35B-A3B-FP8">Qwen3.6 35B</option>
+          </select>
+          <button class="btn pri sm" id="run" type="button">Check again</button>
+        </div>
       </div>
+      <ul class="att" id="steps" style="margin-top:18px">
+        <li><span class="st"></span><div>Gateway hardware report (Intel TDX)<small id="r0">waiting</small></div></li>
+        <li><span class="st"></span><div>Model enclave report<small id="r1">waiting</small></div></li>
+        <li><span class="st"></span><div>GPU confidential mode<small id="r2">waiting</small></div></li>
+        <li><span class="st"></span><div>Encryption key bound to the report<small id="r3">waiting</small></div></li>
+      </ul>
+      <p class="muted small" id="pnote" style="margin-top:14px">Loading the checker…</p>
     </div>
-    <div class="tbl-wrap rv">
-      <table>
-        <thead><tr><th>TIME (UTC)</th><th>MODEL</th><th>HARDWARE</th><th>CODE HASH</th><th>RESULT</th><th>RECORD TX</th></tr></thead>
-        <tbody id="log"></tbody>
-      </table>
+    <div class="card rv d1" style="padding:26px">
+      <h3 style="margin:0">Checks you ran</h3>
+      <p class="muted small">Only in this tab. Nothing is saved.</p>
+      <div class="tbl-wrap" style="margin-top:14px"><table>
+        <thead><tr><th>TIME (UTC)</th><th>MODEL</th><th>RESULT</th><th>SECONDS</th></tr></thead>
+        <tbody id="log"><tr><td colspan="4" class="muted">No checks yet.</td></tr></tbody></table></div>
+      <p class="muted small" style="margin-top:14px">A public on-chain record of checks is <span class="tag warn">not live yet</span>.</p>
     </div>
   </div></section>
 
   <section class="band" style="padding-top:0"><div class="wrap">
-    <div class="sec-head"><div><h2 class="rv">What gets checked</h2><p class="muted rv d1">Your browser runs these before sending a single word.</p></div></div>
+    <div class="sec-head"><div><h2 class="rv">What gets checked</h2><p class="muted rv d1">Your browser runs these before the chat sends a single word.</p></div></div>
     <div class="grid g2">
       <div class="card feat rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9z"/></svg></div>
         <h3>CPU hardware report</h3><p>A signed report from the processor (Intel TDX) proves the machine is a real confidential VM, signed by the chip maker's keys.</p></div>
@@ -62,78 +75,80 @@
   <section class="band" style="padding-top:0"><div class="wrap">
     <div class="card rv" style="padding:26px;border-color:rgba(255,181,71,.35)">
       <h3 style="color:var(--amber)">Honest limits</h3>
-      <p class="muted" style="margin:10px 0 0">Confidential computing reduces risk, it does not remove all of it. Hardware bugs, side channels and stolen tokens are still possible. The record shows what was checked, not a promise that nothing can ever go wrong.</p>
+      <p class="muted" style="margin:10px 0 0">Confidential computing reduces risk, it does not remove all of it. Hardware bugs, side channels and stolen tokens are still possible. A check shows what was verified at that moment, not a promise that nothing can ever go wrong.</p>
     </div>
   </div></section>
 </main>
-
-<aside class="drawer" id="drawer">
-  <button class="btn ghost sm" id="dclose" type="button" style="float:right">Close</button>
-  <h3>Check details</h3>
-  <p class="muted small">Demo record. The real one will link to the Robinhood Chain explorer.</p>
-  <div class="kv" id="dkv" style="margin-top:16px"></div>
-  <h4 class="mono small muted" style="margin:22px 0 10px">STEPS</h4>
-  <ul class="att" id="dsteps"></ul>
-</aside>
 
 <script src="assets/sm.js"></script>
 <script src="assets/bg.js"></script>
 <script>
 (() => {
-  const M = ['GPT-OSS', 'Gemma 4', 'DeepSeek V4.1 Flash', 'Kimi K3.1 Pro'];
-  const HW = ['TDX + GPU CC', 'TDX + GPU CC', 'TDX + GPU CC'];
-  const HASH = {}; M.forEach(m => HASH[m] = SM.hex(4));
-  const rows = [];
-  let paused = false, filter = '';
-  const log = document.getElementById('log');
+  const RELAY = 'https://sealmind-relay.sealmind3.workers.dev';
+  const $ = id => document.getElementById(id);
+  const li = [...$('steps').children];
+  let busy = false, first = true, ai = null;
 
-  function make(d) {
-    const m = M[(Math.random() * 4) | 0];
-    return { t: d || new Date(), m, hw: HW[(Math.random() * 3) | 0], h: HASH[m], tx: '0x' + SM.hex(5) + '…' + SM.hex(2), id: SM.hex(8) };
+  function set(i, cls, txt) { li[i].className = cls; $('r' + i).textContent = txt; }
+  function addRow(model, ok, secs) {
+    const log = $('log');
+    if (first) { log.innerHTML = ''; first = false; }
+    const tr = document.createElement('tr'); tr.className = 'new';
+    const td = (t, c) => { const d = document.createElement('td'); if (c) d.className = c; d.textContent = t; return d; };
+    const res = document.createElement('td'); const tg = document.createElement('span');
+    tg.className = 'tag ' + (ok ? 'ok' : 'warn'); tg.textContent = ok ? 'verified' : 'failed'; res.append(tg);
+    tr.append(td(new Date().toISOString().slice(11, 19), 'mono'), td(model), res, td(secs, 'mono'));
+    log.prepend(tr);
+    while (log.children.length > 8) log.lastChild.remove();
   }
-  function tr(r, isNew) {
-    const e = document.createElement('tr');
-    if (isNew) e.className = 'new';
-    e.style.cursor = 'pointer';
-    e.innerHTML = `<td class="mono">${r.t.toISOString().slice(11, 19)}</td><td>${r.m}</td><td class="mono small">${r.hw}</td>
-      <td class="mono small">sha256:${r.h}…</td><td><span class="tag ok">verified</span></td><td class="mono small" style="color:var(--violet)">${r.tx}</td>`;
-    e.onclick = () => open(r);
-    return e;
-  }
-  function render() {
-    log.innerHTML = '';
-    rows.filter(r => !filter || r.m === filter).slice(0, 14).forEach(r => log.append(tr(r)));
-  }
-  function add() {
-    if (paused) return;
-    const r = make(); rows.unshift(r); if (rows.length > 60) rows.pop();
-    document.getElementById('last').textContent = r.t.toISOString().slice(11, 19);
-    if (filter && r.m !== filter) return;
-    log.prepend(tr(r, true));
-    while (log.children.length > 14) log.lastChild.remove();
-  }
-  function open(r) {
-    document.getElementById('dkv').innerHTML = `
-      <span>record id</span><span>${r.id}</span><span>time</span><span>${SM.utc(r.t)}</span>
-      <span>model</span><span>${r.m}</span><span>hardware</span><span>${r.hw}</span>
-      <span>code hash</span><span>sha256:${r.h}${SM.hex(12)}</span>
-      <span>chain</span><span>Robinhood Chain</span><span>tx</span><span style="color:var(--violet)">${r.tx}</span>
-      <span>content stored</span><span style="color:var(--mint)">none</span>`;
-    const steps = ['CPU report signature valid', 'GPU confidential mode on', 'Code measurement read from report', 'Key bound to this enclave', 'Record written on chain'];
-    const ul = document.getElementById('dsteps');
-    ul.innerHTML = steps.map(s => `<li><span class="st"></span><div>${s}</div></li>`).join('');
-    document.getElementById('drawer').classList.add('open');
-    [...ul.children].forEach((li, i) => { li.className = 'run'; setTimeout(() => li.className = 'ok', 300 + i * 260); });
-  }
-  document.getElementById('dclose').onclick = () => document.getElementById('drawer').classList.remove('open');
-  document.getElementById('pause').onclick = e => { paused = !paused; e.target.textContent = paused ? 'Resume' : 'Pause'; };
-  document.getElementById('filter').onchange = e => { filter = e.target.value; render(); };
+  function stat(id, v, d, ok) { $(id).textContent = v; $(id).style.color = ok ? 'var(--mint)' : 'var(--amber)'; $(id + 'd').textContent = d; }
 
-  const now = Date.now();
-  for (let i = 0; i < 14; i++) rows.push(make(new Date(now - i * 4200 - Math.random() * 3000)));
-  document.getElementById('last').textContent = rows[0].t.toISOString().slice(11, 19);
-  render();
-  setInterval(add, 2600);
+  async function run() {
+    if (busy || !window.SMNear) return;
+    busy = true; $('run').disabled = true;
+    const sel = $('pm'), name = sel.options[sel.selectedIndex].text;
+    li.forEach((_, i) => set(i, i ? '' : 'run', i ? 'waiting' : 'checking…'));
+    $('pnote').textContent = 'Checking ' + name + '. This takes a few seconds.';
+    const t0 = performance.now();
+    try {
+      if (!ai) ai = window.SMNear.create({ relay: RELAY, token: 'none' });
+      const s = await ai.verify(sel.value, true);
+      const m = s.models[0] || {};
+      const gOk = s.gateway.tcb === 'UpToDate', mOk = s.models.length && s.models.every(x => x.tcb === 'UpToDate');
+      const pOk = s.models.length && s.models.every(x => String(x.gpu).includes('verified'));
+      const steps = [
+        [gOk, 'Intel TDX · ' + s.gateway.tcb + ' · ' + s.gateway.compose],
+        [mOk, s.models.length + ' report' + (s.models.length > 1 ? 's' : '') + ' · ' + m.tcb + ' · ' + m.compose],
+        [pOk, s.models.map(x => x.gpu).join(', ')],
+        [!!m.key, 'Ed25519 · ' + m.key],
+      ];
+      for (let i = 0; i < 4; i++) {
+        set(i, 'run', 'checking…'); await SM.sleep(260);
+        set(i, steps[i][0] ? 'ok' : 'bad', steps[i][1]);
+      }
+      const ok = steps.every(x => x[0]);
+      stat('sG', gOk ? 'UpToDate' : s.gateway.tcb, 'Intel TDX', gOk);
+      stat('sM', mOk ? 'UpToDate' : (m.tcb || 'failed'), s.models.length + ' report' + (s.models.length > 1 ? 's' : ''), mOk);
+      stat('sP', pOk ? 'On' : 'Not verified', s.models.length + ' GPU' + (s.models.length > 1 ? 's' : ''), pOk);
+      const secs = ((performance.now() - t0) / 1000).toFixed(1);
+      $('last').textContent = new Date().toISOString().slice(11, 16);
+      $('pnote').textContent = ok ? '✓ ' + name + ' passed every check in ' + secs + ' s.' : 'Some checks did not pass. The chat would not send anything.';
+      addRow(name, ok, secs);
+    } catch (e) {
+      li.forEach((_, i) => { if (li[i].className !== 'ok') set(i, 'bad', 'could not check'); });
+      $('pnote').textContent = 'The check could not finish. Try again in a moment.';
+      addRow(name, false, ((performance.now() - t0) / 1000).toFixed(1));
+    }
+    busy = false; $('run').disabled = false;
+  }
+  $('run').onclick = run;
+  $('pm').onchange = run;
+
+  const sc = document.createElement('script');
+  sc.src = 'assets/near.js';
+  sc.onload = run;
+  sc.onerror = () => { $('pnote').textContent = 'Could not load the checker.'; };
+  document.body.append(sc);
 })();
 </script>
 </body>

@@ -67,7 +67,7 @@
     </nav>
 
     <div class="doc">
-      <div class="draft rv"><i></i><div><strong>Draft, not in force yet.</strong> SealMind is a prototype and not live. These terms will apply when the beta opens. We may still change them before then. Last updated 12 December 2026 (UTC).</div></div>
+      <div class="draft rv"><i></i><div><strong>Draft, not in force yet.</strong> SealMind is in a closed test. Paid plans and the developer API are not live yet. These terms will apply when the beta opens. We may still change them before then. Last updated 12 December 2026 (UTC).</div></div>
 
       <section id="t-about">
         <h2>1. About these terms</h2>
@@ -96,9 +96,10 @@
       </section>
 
       <section id="t-wallet">
-        <h2>4. Wallet, balance, payments</h2>
+        <h2>4. Wallet, balance, payments <span class="tag warn">not live yet</span></h2>
+        <p>Paid use is not live yet. During the closed test only free messages are available. When paid use opens, these rules apply.</p>
         <ul>
-          <li>Free use comes with a daily message limit. For more, you top up a prepaid ETH balance on Robinhood Chain.</li>
+          <li>Free use comes with a daily message limit. For more, you top up a prepaid balance.</li>
           <li>Every top-up is prepared, simulated and then signed by you in your own wallet. We ask for exact amounts only and never for unlimited approvals.</li>
           <li>Usage is taken from your balance per token at the prices shown on the Pricing page at the time of use.</li>
           <li>You can <strong>withdraw your unused balance</strong>. Tokens already used are not refunded. Network gas fees are paid by you and are not refundable.</li>
@@ -109,7 +110,7 @@
       </section>
 
       <section id="t-keys">
-        <h2>5. API keys</h2>
+        <h2>5. API keys <span class="tag warn">not live yet</span></h2>
         <ul>
           <li>An API key is tied to the wallet that signed for it. Keep it secret and store it in your app's secrets, not in code.</li>
           <li>You are responsible for all use of your keys. Revoke a key at once if it leaks.</li>
@@ -159,7 +160,7 @@
       </section>
 
       <section id="u-strikes">
-        <h2>10. Strikes</h2>
+        <h2>10. Strikes <span class="tag warn">not live yet</span></h2>
         <p>A safety model checks answers <strong>inside the enclave</strong>. If an answer breaks the rules, it is blocked and one strike is added to the API key or wallet. Only the strike count leaves the enclave, never the content.</p>
         <div class="strikes">
           <div class="card"><div class="k">1</div><p>Answer blocked, warning shown.</p></div>
@@ -189,8 +190,8 @@
         <h2>13. What we keep</h2>
         <ul>
           <li>We don't store chat content and we don't train models on it. Chat history stays on your device unless you choose otherwise.</li>
-          <li>Request logs (size, time, model, key ID) are kept for up to 30 days for billing, abuse prevention and debugging. IP addresses are not kept longer than needed for that.</li>
-          <li>Balance and payment records are kept as long as needed for accounting. On-chain records are public and can't be deleted by anyone.</li>
+          <li>During the closed test the relay keeps no request logs. To count the free daily limit, it stores a hashed tag of your IP address with a counter. The counter is deleted automatically after 48 hours.</li>
+          <li>When paid use opens: balance and payment records are kept as long as needed for accounting. On-chain records are public and can't be deleted by anyone.</li>
           <li>We don't sell personal data. We share data only with the providers needed to run SealMind, or when the law requires it.</li>
         </ul>
       </section>

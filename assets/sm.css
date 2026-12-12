@@ -524,3 +524,14 @@ header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(5,7
 .tcaret{display:inline-block;width:8px;height:1.1em;vertical-align:-2px;margin-left:1px;background:var(--mint);animation:blink 1s steps(2) infinite}
 .tcaret.done{opacity:.8}
 footer .fcols{display:grid;gap:12px}
+
+/* closed test status, real proof checks */
+.wallet{display:inline-flex;align-items:center;gap:8px}
+.wallet .ld{width:8px;height:8px;border-radius:50%;background:var(--mint);animation:ping 1.8s infinite}
+.att li.bad{border-color:rgba(255,107,107,.45)}
+.att li.bad .st{background:#ff6b6b;border-color:#ff6b6b}
+.lp-feed ul.ck li{grid-template-columns:minmax(0,1fr) auto}
+.lp-feed ul.ck li span:first-child{white-space:normal}
+.lp-feed ul.ck li small{display:block;font-size:11.5px;margin-top:2px}
+.lp-feed ul.ck li span:last-child{display:inline-flex}
+.mdl .kv{margin-top:6px}

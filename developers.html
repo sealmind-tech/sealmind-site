@@ -14,12 +14,12 @@
 <main>
   <section class="phead"><div class="wrap hero-grid" style="align-items:start">
     <div>
-      <span class="eyebrow rv">Developers · API</span>
+      <span class="eyebrow rv">Developers · API · not live yet</span>
       <h1 class="rv d1">Private inference,<br><span class="grad">one import away.</span></h1>
-      <p class="lead rv d2">OpenAI-style endpoints. Our SDK checks the enclave and seals every request in your app, so the relay only ever sees ciphertext.</p>
+      <p class="lead rv d2">The plan: OpenAI-style endpoints and an SDK that checks the enclave and seals every request inside your app, so our relay only sees ciphertext. The API is not live yet. The chat that uses the same flow is live in a closed test.</p>
       <div class="cta rv d3" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
-        <button class="btn pri" id="mkkey" type="button">Create API key</button>
-        <a class="btn ghost" href="#quick">Quickstart</a>
+        <a class="btn pri" href="chat.html">See it work in the chat</a>
+        <a class="btn ghost" href="#status">What is live</a>
       </div>
     </div>
     <div class="code rv d2" id="c1">
@@ -28,53 +28,55 @@
     </div>
   </div></section>
 
-  <section class="band" id="quick" style="padding-top:40px"><div class="wrap">
-    <div class="sec-head"><div><span class="eyebrow rv">Quickstart</span><h2 class="rv d1" style="margin-top:16px">Three steps to your first sealed call.</h2></div></div>
-    <div class="steps">
-      <div class="step rv lit"><div class="n">1</div><h3>Connect wallet</h3><p>No email, no password. Your wallet is your account.</p></div>
-      <div class="step rv d1 lit"><div class="n">2</div><h3>Sign for a key</h3><p>Sign a free message (no gas). You get an API key tied to your wallet.</p></div>
-      <div class="step rv d2 lit"><div class="n">3</div><h3>Top up</h3><p>Prepaid ETH balance on Robinhood Chain. Exact amounts only.</p></div>
-      <div class="step rv d3 lit"><div class="n">4</div><h3>Call</h3><p>Install the SDK and send your first request. It verifies, then seals.</p></div>
-    </div>
-  </div></section>
-
-  <section class="band" style="padding-top:0"><div class="wrap grid g2">
+  <section class="band" id="status" style="padding-top:40px"><div class="wrap grid g2">
     <div class="card rv" style="padding:26px">
-      <h3>Your keys <span class="tag warn" style="margin-left:6px">demo</span></h3>
-      <p class="muted small">Keys are shown once. Revoke any key at any time.</p>
-      <div class="tbl-wrap" style="margin-top:14px">
-        <table><thead><tr><th>NAME</th><th>KEY</th><th>CREATED (UTC)</th><th></th></tr></thead><tbody id="keys">
-          <tr id="nokeys"><td colspan="4" class="muted">No keys yet. Create one above.</td></tr></tbody></table>
-      </div>
+      <h3>Status today</h3>
+      <div class="tbl-wrap" style="margin-top:14px"><table>
+        <thead><tr><th>PART</th><th>STATUS</th></tr></thead>
+        <tbody>
+          <tr><td>Browser checks + sealing (used by the chat)</td><td><span class="tag ok">live</span></td></tr>
+          <tr><td>Relay (ciphertext only)</td><td><span class="tag ok">live</span></td></tr>
+          <tr><td>Public API keys</td><td><span class="tag warn">not live yet</span></td></tr>
+          <tr><td>SDK on npm / PyPI</td><td><span class="tag warn">not live yet</span></td></tr>
+          <tr><td>Paid usage</td><td><span class="tag warn">not live yet</span></td></tr>
+        </tbody></table></div>
     </div>
     <div class="card rv d1" style="padding:26px">
-      <h3>Limits</h3>
+      <h3>Planned limits <span class="tag warn" style="margin-left:6px">not live yet</span></h3>
       <div class="tbl-wrap" style="margin-top:14px"><table>
         <thead><tr><th>PLAN</th><th class="num">REQ / MIN</th><th class="num">TOKENS / MIN</th></tr></thead>
         <tbody><tr><td>Free</td><td class="num">10</td><td class="num">20,000</td></tr>
-          <tr><td>Prepaid</td><td class="num">120</td><td class="num">400,000</td></tr>
-          <tr><td>Higher</td><td class="num" colspan="2">hello@sealmind.tech</td></tr></tbody></table></div>
-      <p class="muted small" style="margin-top:12px">Proposed limits. Not live yet.</p>
+          <tr><td>Paid</td><td class="num">120</td><td class="num">400,000</td></tr></tbody></table></div>
+      <p class="muted small" style="margin-top:12px">Proposed numbers. They may change before launch.</p>
     </div>
   </div></section>
 
   <section class="band" style="padding-top:0"><div class="wrap">
-    <div class="sec-head"><div><h2 class="rv">Endpoints</h2><p class="muted rv d1">Base URL: <span class="mono">https://api.sealmind.tech/v1</span> (not live yet)</p></div></div>
+    <div class="sec-head"><div><span class="eyebrow rv">How it will work</span><h2 class="rv d1" style="margin-top:16px">Four steps to a sealed call.</h2></div></div>
+    <div class="steps" id="dsteps">
+      <div class="step rv"><div class="n">1</div><h3>Get a key</h3><p>An API key for your app. Not live yet.</p></div>
+      <div class="step rv d1"><div class="n">2</div><h3>Install the SDK</h3><p>One package. Not published yet.</p></div>
+      <div class="step rv d2"><div class="n">3</div><h3>Verify + seal</h3><p>The SDK checks the enclave, then seals the request in your app.</p></div>
+      <div class="step rv d3"><div class="n">4</div><h3>Check the answer</h3><p>The answer is signed inside the enclave. The SDK checks it.</p></div>
+    </div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="sec-head"><div><h2 class="rv">Planned endpoints</h2><p class="muted rv d1">Base URL: <span class="mono">https://api.sealmind.tech/v1</span> · not live yet</p></div></div>
     <div class="tbl-wrap rv"><table>
       <thead><tr><th>METHOD</th><th>PATH</th><th>WHAT IT DOES</th></tr></thead>
       <tbody>
         <tr><td><span class="tag ok">POST</span></td><td class="mono">/chat/completions</td><td>Chat, streaming supported</td></tr>
         <tr><td><span class="tag vi">GET</span></td><td class="mono">/models</td><td>Models and prices</td></tr>
         <tr><td><span class="tag vi">GET</span></td><td class="mono">/attestation</td><td>Current enclave report for your own checks</td></tr>
-        <tr><td><span class="tag vi">GET</span></td><td class="mono">/balance</td><td>Your prepaid balance and usage</td></tr>
-        <tr><td><span class="tag warn">DELETE</span></td><td class="mono">/keys/:id</td><td>Revoke a key</td></tr>
+        <tr><td><span class="tag vi">GET</span></td><td class="mono">/signature/:id</td><td>Enclave signature for one answer</td></tr>
       </tbody></table></div>
   </div></section>
 
   <section class="band" style="padding-top:0"><div class="wrap">
     <div class="card rv" style="padding:26px;border-color:rgba(255,181,71,.35)">
       <h3 style="color:var(--amber)">Use the SDK for full privacy</h3>
-      <p class="muted" style="margin:10px 0 0">You can call the API with any OpenAI client, but then your app sends plain text to our relay. Only the SealMind SDK checks the enclave and seals the request on your side. Without it, privacy is not end to end.</p>
+      <p class="muted" style="margin:10px 0 0">When the API is live, you could call it with any OpenAI client, but then your app sends plain text to our relay. Only the SDK checks the enclave and seals the request on your side. Without it, privacy is not end to end.</p>
     </div>
   </div></section>
 </main>
@@ -89,14 +91,13 @@
 
 <span class="k">const</span> ai = <span class="k">new</span> SealMind({ apiKey: process.env.<span class="n">SEALMIND_KEY</span> });
 
-<span class="c">// 1. verifies the enclave  2. seals the request  3. opens the reply</span>
+<span class="c">// 1. verifies the enclave  2. seals the request  3. opens + checks the reply</span>
 <span class="k">const</span> res = <span class="k">await</span> ai.chat.completions.create({
-  model: <span class="s">'gpt-oss'</span>,
+  model: <span class="s">'glm-5.3-flash'</span>,
   messages: [{ role: <span class="s">'user'</span>, content: <span class="s">'Summarise this privately'</span> }],
 });
 
-console.log(res.choices[<span class="n">0</span>].message.content);
-console.log(res.sealmind.attestation); <span class="c">// what was verified</span>`,
+console.log(res.choices[<span class="n">0</span>].message.content);`,
     py: `<span class="c"># pip install sealmind   (not published yet)</span>
 <span class="k">from</span> sealmind <span class="k">import</span> SealMind
 <span class="k">import</span> os
@@ -104,15 +105,15 @@ console.log(res.sealmind.attestation); <span class="c">// what was verified</spa
 ai = SealMind(api_key=os.environ[<span class="s">"SEALMIND_KEY"</span>])
 
 res = ai.chat.completions.create(
-    model=<span class="s">"gpt-oss"</span>,
+    model=<span class="s">"glm-5.3-flash"</span>,
     messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="s">"Summarise this privately"</span>}],
 )
 <span class="k">print</span>(res.choices[<span class="n">0</span>].message.content)`,
-    curl: `<span class="c"># Plain curl is NOT sealed end to end. Use the SDK for full privacy.</span>
+    curl: `<span class="c"># Not live yet. Plain curl would NOT be sealed end to end.</span>
 curl https://api.sealmind.tech/v1/chat/completions \\
   -H <span class="s">"Authorization: Bearer $SEALMIND_KEY"</span> \\
   -H <span class="s">"Content-Type: application/json"</span> \\
-  -d <span class="s">'{"model":"gpt-oss","messages":[{"role":"user","content":"Hi"}]}'</span>`
+  -d <span class="s">'{"model":"glm-5.3-flash","messages":[{"role":"user","content":"Hi"}]}'</span>`
   };
   const pre = document.getElementById('c1pre'), bar = document.querySelector('#c1 .bar');
   let cur = 'js';
@@ -123,37 +124,9 @@ curl https://api.sealmind.tech/v1/chat/completions \\
     cur = b.dataset.t; bar.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b));
     SM.type(pre, S[cur]);
   };
-
-  let n = 0;
-  async function makeKey() {
-    if (!SM.addr) { SM.toast('Connect a wallet first'); return SM.wallet(); }
-    const m = SM.modal(`<h3>Create API key</h3>
-      <p class="muted small">You sign a short message. It's free and costs no gas. Demo only.</p>
-      <div class="field"><label for="kn">Key name</label><input id="kn" value="my-app"></div>
-      <div class="kv"><span>message</span><span>SealMind API key for ${SM.addr.slice(0, 8)}…</span><span>nonce</span><span>${SM.hex(6)}</span><span>issued</span><span>${SM.utc()}</span></div>
-      <button class="btn pri" id="sg" type="button" style="width:100%;margin-top:16px">Sign message</button>`);
-    m.querySelector('#sg').onclick = async e => {
-      e.target.disabled = true; e.target.textContent = 'Waiting for signature…';
-      await SM.sleep(1100);
-      const key = 'sm_demo_' + SM.hex(16);
-      const name = (m.querySelector('#kn').value || 'key').slice(0, 24);
-      m.querySelector('.box').innerHTML = `<h3>Your new key</h3><p class="muted small">Shown once. Store it in your app's secrets, never in code.</p>
-        <div class="kv" style="margin-top:14px"><span>key</span><span id="kv">${key}</span></div>
-        <button class="btn ghost" id="kc" type="button" style="width:100%;margin-top:14px">Copy key</button>
-        <button class="btn pri" id="kd" type="button" style="width:100%;margin-top:10px">Done</button>`;
-      m.querySelector('#kc').onclick = ev => SM.copy(key, ev.target);
-      m.querySelector('#kd').onclick = () => m.classList.remove('open');
-      document.getElementById('nokeys')?.remove();
-      const tr = document.createElement('tr'); tr.className = 'new';
-      const td = s => { const c = document.createElement('td'); c.textContent = s; return c; };
-      tr.append(td(name), td(key.slice(0, 11) + '••••' + key.slice(-4)), td(SM.utc().slice(0, 16)));
-      const r = document.createElement('td'); const b = document.createElement('button'); b.className = 'btn ghost sm'; b.textContent = 'Revoke'; b.type = 'button';
-      b.onclick = () => { tr.remove(); SM.toast('Key revoked'); }; r.append(b); tr.append(r);
-      tr.children[1].className = 'mono small';
-      document.getElementById('keys').prepend(tr);
-    };
-  }
-  document.getElementById('mkkey').onclick = makeKey;
+  const st = [...document.querySelectorAll('#dsteps .step')];
+  let i = 0;
+  setInterval(() => { st.forEach((s, k) => s.classList.toggle('lit', k <= i)); i = (i + 1) % (st.length + 1); }, 1100);
 })();
 </script>
 </body>
