@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Developers · SealMind</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SealMind">
+<meta property="og:title" content="Developers · SealMind">
+<meta property="og:description" content="Private AI chat and API. Your message is encrypted in your browser and only opens inside a verified GPU enclave.">
+<meta property="og:url" content="https://sealmind.tech/developers">
+<meta property="og:image" content="https://sealmind.tech/assets/og.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@sealmind_tech">
+<meta name="twitter:image" content="https://sealmind.tech/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/sm.css?v=l6">
+</head>
+<body data-page="developers.html">
+<main>
+  <section class="phead"><div class="wrap hero-grid" style="align-items:start">
+    <div>
+      <span class="eyebrow rv">Developers · API · live</span>
+      <h1 class="rv d1">Private inference<br><span class="grad">for your agents.</span></h1>
+      <p class="lead rv d2">One file for Node.js. It checks the enclave, seals every request on your machine and checks the signed answer. Use it as a library, from the command line, or as a local OpenAI-compatible endpoint for any agent framework. Our relay only sees ciphertext.</p>
+      <div class="cta rv d3" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
+        <a class="btn pri" href="agents.html">Build an agent</a>
+        <a class="btn ghost" href="sdk/sealmind.mjs" download>Download sealmind.mjs</a>
+        <a class="btn ghost" href="#start">Get started</a>
+      </div>
+      <p class="mono small muted rv d3" style="margin-top:12px;word-break:break-all">v0.1.0 · Node.js 22+ · sha256 <span id="sha">f80cfde747459f1c96c05b9da6be94774f22034cfc9f79719164d9412f5d3a58</span></p>
+    </div>
+    <div class="code rv d2" id="c1">
+      <div class="bar"><button class="on" data-t="js" type="button">Node</button><button data-t="py" type="button">Python agent</button><button data-t="cli" type="button">CLI</button><button class="cp" type="button">Copy</button></div>
+      <pre id="c1pre"></pre>
+    </div>
+  </div></section>
+
+  <section class="band" style="padding-top:40px"><div class="wrap">
+    <div class="card rv" style="padding:26px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:space-between">
+      <div style="min-width:0;flex:1 1 360px"><h3 style="margin:0">Build an agent, then take it to code</h3>
+        <p class="muted" style="margin:8px 0 0">In Private AI, click <b>+ Build an agent</b>: give it a name, instructions and a model, and chat with it right away. When it works, open the agent and click <b>Use as code (SDK)</b> to get a ready file that runs the same agent from your app.</p></div>
+      <a class="btn pri" href="agents.html">Build an agent</a>
+    </div>
+  </div></section>
+
+  <section class="band" id="start" style="padding-top:0"><div class="wrap">
+    <div class="sec-head"><div><span class="eyebrow rv">Get started</span><h2 class="rv d1" style="margin-top:16px">Four steps to a sealed call.</h2></div></div>
+    <div class="steps" id="dsteps">
+      <div class="step rv"><div class="n">1</div><h3>Add credits</h3><p>In <a href="chat.html" style="color:var(--mint)">Private AI</a>: Add credits, with ETH or USDC from your wallet.</p></div>
+      <div class="step rv d1"><div class="n">2</div><h3>Copy your API key</h3><p>Credit key → Copy API key. It starts with <span class="mono">smk_</span>.</p></div>
+      <div class="step rv d2"><div class="n">3</div><h3>Download the SDK</h3><p>One file, <span class="mono">sealmind.mjs</span>. No install step.</p></div>
+      <div class="step rv d3"><div class="n">4</div><h3>Ask</h3><p>The SDK checks the enclave, seals, sends, opens and checks the signature.</p></div>
+    </div>
+    <div class="code rv" style="margin-top:22px">
+      <div class="bar"><span class="small muted" style="padding:0 6px">Terminal</span></div>
+      <pre><span class="c"># macOS / Linux</span>
+curl -O https://sealmind.tech/sdk/sealmind.mjs
+export SEALMIND_API_KEY=smk_your_key
+node sealmind.mjs ask <span class="s">"Hello from my agent"</span>
+
+<span class="c"># Windows PowerShell</span>
+curl.exe -O https://sealmind.tech/sdk/sealmind.mjs
+$env:SEALMIND_API_KEY=<span class="s">"smk_your_key"</span>
+node sealmind.mjs ask <span class="s">"Hello from my agent"</span></pre>
+    </div>
+  </div></section>
+
+  <section class="band" id="status" style="padding-top:0"><div class="wrap grid g2">
+    <div class="card rv" style="padding:26px">
+      <h3>Status today</h3>
+      <div class="tbl-wrap" style="margin-top:14px"><table>
+        <thead><tr><th>PART</th><th>STATUS</th></tr></thead>
+        <tbody>
+          <tr><td>API keys (paid from credits)</td><td><span class="tag ok">live</span></td></tr>
+          <tr><td>Node.js SDK and CLI (one file)</td><td><span class="tag ok">live</span></td></tr>
+          <tr><td>Local OpenAI-compatible proxy</td><td><span class="tag ok">live</span></td></tr>
+          <tr><td>Relay (ciphertext only)</td><td><span class="tag ok">live</span></td></tr>
+          <tr><td>Python and other languages (through the proxy)</td><td><span class="tag ok">live</span></td></tr>
+          <tr><td>Free API calls</td><td><span class="tag warn">none · credits only</span></td></tr>
+        </tbody></table></div>
+    </div>
+    <div class="card rv d1" style="padding:26px">
+      <h3>Limits</h3>
+      <div class="tbl-wrap" style="margin-top:14px"><table>
+        <tbody>
+          <tr><td>Calls per minute, per key</td><td class="num">30</td></tr>
+          <tr><td>Credits needed to call</td><td class="num">$0.05</td></tr>
+          <tr><td>Request size</td><td class="num">1 MB</td></tr>
+          <tr><td>Answer length</td><td class="num">cut at about 4,000 pieces</td></tr>
+          <tr><td>Price</td><td class="num"><a href="pricing.html" style="color:var(--mint)">same as chat</a></td></tr>
+        </tbody></table></div>
+      <p class="muted small" style="margin-top:12px">Limits may change. Changes are announced here first.</p>
+    </div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="sec-head"><div><h2 class="rv">Library</h2><p class="muted rv d1">Import from the file you downloaded.</p></div></div>
+    <div class="tbl-wrap rv"><table>
+      <thead><tr><th>CALL</th><th>WHAT IT DOES</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">createClient({ apiKey })</td><td>Client. Reads <span class="mono">SEALMIND_API_KEY</span> if no key is given.</td></tr>
+        <tr><td class="mono">verify(model)</td><td>Checks the gateway and model hardware reports. Throws if a check fails.</td></tr>
+        <tr><td class="mono">chat({ model, messages, onDelta })</td><td>Sealed chat with streaming. Any OpenAI chat field can be added. Returns text, message, usage and the signature check.</td></tr>
+        <tr><td class="mono">verifyAnswer(id)</td><td>Checks the enclave's signature over one answer.</td></tr>
+        <tr><td class="mono">balance()</td><td>Credits left, in dollars.</td></tr>
+        <tr><td class="mono">models()</td><td>Models and prices.</td></tr>
+        <tr><td class="mono">startProxy({ port })</td><td>OpenAI-compatible endpoint on 127.0.0.1 for other tools and languages.</td></tr>
+      </tbody></table></div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap grid g2">
+    <div class="card rv" style="padding:26px">
+      <h3>Any language, through the local proxy</h3>
+      <p class="muted" style="margin:10px 0 0">Run <span class="mono">node sealmind.mjs proxy</span> and point any OpenAI client at <span class="mono">http://127.0.0.1:8788/v1</span>. Sealing and checks still happen on your machine, inside the proxy. It listens on your own computer only. Tool calls are passed to the model sealed; not every model has been tested with tools yet.</p>
+    </div>
+    <div class="card rv d1" style="padding:26px;border-color:rgba(255,181,71,.35)">
+      <h3 style="color:var(--amber)">Don't call the relay directly</h3>
+      <p class="muted" style="margin:10px 0 0">The relay only accepts sealed requests. A plain OpenAI client pointed at it is refused, so nothing leaves your app unsealed by mistake. Keep your API key secret: anyone with it can spend your credits.</p>
+    </div>
+  </div></section>
+</main>
+
+<script src="assets/sm.js?v=l6"></script>
+<script src="assets/bg.js?v=l6"></script>
+<script>
+(() => {
+  const S = {
+    js: `<span class="k">import</span> { createClient } <span class="k">from</span> <span class="s">'./sealmind.mjs'</span>;
+
+<span class="k">const</span> ai = createClient(); <span class="c">// reads SEALMIND_API_KEY</span>
+
+<span class="c">// 1. checks the enclave  2. seals here  3. opens + checks the signed answer</span>
+<span class="k">await</span> ai.verify(<span class="s">'z-ai/glm-5.3-flash'</span>);
+<span class="k">const</span> r = <span class="k">await</span> ai.chat({
+  model: <span class="s">'z-ai/glm-5.3-flash'</span>,
+  messages: [{ role: <span class="s">'user'</span>, content: <span class="s">'Summarise this privately'</span> }],
+});
+
+console.log(r.text, r.verified); <span class="c">// "…", "provider_tee"</span>`,
+    py: `<span class="c"># terminal 1:  node sealmind.mjs proxy</span>
+<span class="k">from</span> openai <span class="k">import</span> OpenAI
+
+ai = OpenAI(base_url=<span class="s">"http://127.0.0.1:8788/v1"</span>, api_key=<span class="s">"local"</span>)
+
+res = ai.chat.completions.create(
+    model=<span class="s">"z-ai/glm-5.3-flash"</span>,
+    messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="s">"Summarise this privately"</span>}],
+)
+<span class="k">print</span>(res.choices[<span class="n">0</span>].message.content)`,
+    cli: `<span class="c"># every call: check enclave, seal, send, open, check signature</span>
+node sealmind.mjs ask <span class="s">"Plan my week"</span> --model Qwen/Qwen3.8-27B
+node sealmind.mjs models
+node sealmind.mjs balance
+node sealmind.mjs verify z-ai/glm-5.3-flash
+node sealmind.mjs proxy --port 8788`
+  };
+  const pre = document.getElementById('c1pre'), bar = document.querySelector('#c1 .bar');
+  let cur = 'js';
+  pre.innerHTML = S.js;
+  bar.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('cp')) { const t = document.createElement('div'); t.innerHTML = S[cur]; return SM.copy(t.textContent, b); }
+    cur = b.dataset.t; bar.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b));
+    SM.type(pre, S[cur]);
+  };
+  const st = [...document.querySelectorAll('#dsteps .step')];
+  let i = 0;
+  setInterval(() => { st.forEach((s, k) => s.classList.toggle('lit', k <= i)); i = (i + 1) % (st.length + 1); }, 1100);
+})();
+</script>
+</body>
+</html>
