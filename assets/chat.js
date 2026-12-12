@@ -120,12 +120,26 @@
     bub.textContent = text;
     bub.classList.remove('sealing'); bub.classList.add('sealed');
   }
+  // small safe markdown for AI answers: escape everything first, then add code, bold, italic, headings
+  function md(t) {
+    const e = String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    const parts = e.split(/```/);
+    return parts.map((p, i) => {
+      if (i % 2) return '<pre class="mdc">' + p.replace(/^[\w+-]*\n/, '') + '</pre>';
+      return p
+        .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
+        .replace(/(^|[\s(])\*([^*\s][^*\n]*?)\*(?=[\s.,;:!?)]|$)/g, '$1<i>$2</i>')
+        .replace(/^#{1,6} +(.+)$/gm, '<b>$1</b>')
+        .replace(/^(\s*)[-*] +/gm, '$1• ');
+    }).join('');
+  }
   function addMsg(role, text) {
     $('empty')?.remove();
     const d = document.createElement('div');
     d.className = 'msg ' + role;
     d.innerHTML = `<div class="av">${role === 'me' ? 'You' : 'SM'}</div><div><div class="bub"></div><div class="meta"></div></div>`;
-    const b = d.querySelector('.bub'); b.style.whiteSpace = 'pre-wrap'; b.textContent = text;
+    const b = d.querySelector('.bub'); b.style.whiteSpace = 'pre-wrap'; if (role === 'ai') b.innerHTML = md(text); else b.textContent = text;
     $('msgs').append(d);
     $('msgs').scrollTop = $('msgs').scrollHeight;
     return d;
@@ -440,7 +454,7 @@
         model: model.id, messages: msgs, signal: ctl.signal,
         onDelta: (_, full) => {
           if (first) { first = false; aiMsg.classList.remove('think'); aiMsg.querySelector('.bub').classList.add('stream'); setMeta(me, tag('sealed · E2EE v4', 'ok'), tag('X25519 + XChaCha20-Poly1305')); setMeta(aiMsg, tag('opening on your device…', 'vi')); packet($('k2'), -1).then(() => packet($('k1'), -1)); }
-          const b = aiMsg.querySelector('.bub'); b.textContent = full.replace(/^\s+/, '');
+          const b = aiMsg.querySelector('.bub'); b.innerHTML = md(full.replace(/^\s+/, ''));
           $('msgs').scrollTop = $('msgs').scrollHeight;
         },
       });
