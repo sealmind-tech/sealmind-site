@@ -75,4 +75,4 @@ SealMind is private, not uncensored. The models keep their normal safety rules. 
 
 hello@sealmind.tech
 
-**Contract address:** coming soon · not live yet
+**SEAL contract address (Robinhood Chain):** `0xac540d72831b579aD6f09E4AE84aEeF8d14188B9`
