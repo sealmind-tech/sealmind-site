@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>SEAL burned · SealMind</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SealMind">
+<meta property="og:title" content="SEAL burned · SealMind">
+<meta property="og:description" content="Private AI chat and API. Your message is encrypted in your browser and only opens inside a verified GPU enclave.">
+<meta property="og:url" content="https://sealmind.tech/burned">
+<meta property="og:image" content="https://sealmind.tech/assets/og.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@sealmind_tech">
+<meta name="twitter:image" content="https://sealmind.tech/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/sm.css?v=l7">
+<style>
+.bstat{display:grid;grid-template-columns:2fr 1fr 1fr;gap:18px;margin-top:8px}
+.bstat .card{padding:24px;min-width:0}
+.bstat .k{font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--muted,#97a3ba);text-transform:uppercase}
+.bstat .v{font-family:Syne,sans-serif;font-weight:800;font-size:clamp(32px,6vw,64px);line-height:1.05;letter-spacing:-.02em;margin-top:10px;word-break:break-all}
+.bstat .v.s{font-size:clamp(28px,4vw,40px)}
+.bstat .u{color:var(--muted,#97a3ba);margin-top:6px}
+#bt td a{color:var(--mint,#3cf2c0)}
+@media (max-width:760px){.bstat{grid-template-columns:1fr 1fr}.bstat .card:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body data-page="burned.html">
+<main>
+  <section class="phead"><div class="wrap">
+    <span class="eyebrow rv">SEAL burned · live</span>
+    <h1 class="rv d1">Every SEAL paid<br><span class="grad">is burned.</span></h1>
+    <p class="lead rv d2">When someone pays for SealMind credits with SEAL, it goes to the dead address and nobody can move it again. This page lists every one of those payments, with a link to check it on the explorer.</p>
+  </div></section>
+
+  <section style="padding-block:10px 0"><div class="wrap">
+    <div class="bstat">
+      <div class="card rv"><div class="k">SEAL burned through SealMind</div><div class="v" id="bTot">…</div><div class="u">SEAL, sent to <a id="bDead" href="#" target="_blank" rel="noopener" style="color:var(--mint)">0x…dEaD</a></div></div>
+      <div class="card rv d1"><div class="k">Payments</div><div class="v s" id="bN">…</div><div class="u">paid with SEAL</div></div>
+      <div class="card rv d2"><div class="k">Credits bought</div><div class="v s" id="bUsd">…</div><div class="u">in dollars of credits</div></div>
+    </div>
+    <p class="muted small" id="bE" style="margin-top:12px">Loading from the relay…</p>
+  </div></section>
+
+  <section class="band" style="padding-top:40px"><div class="wrap">
+    <div class="sec-head"><div><h2 class="rv">Latest burns</h2><p class="muted rv d1">Newest first, up to 50. Times in UTC. Account ids are never shown.</p></div></div>
+    <div class="tbl-wrap rv"><table id="bt">
+      <thead><tr><th>TIME (UTC)</th><th class="num">SEAL</th><th class="num">CREDITS</th><th>TRANSACTION</th></tr></thead>
+      <tbody><tr><td colspan="4" class="muted">Loading…</td></tr></tbody></table></div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card rv" style="padding:22px"><h3>What is counted</h3><p class="muted">Only SEAL paid for SealMind credits, checked on chain by the relay before credits are added. Other burns of SEAL are not on this list.</p></div>
+      <div class="card rv d1" style="padding:22px"><h3>Check it yourself</h3><p class="muted">Each line links to its transaction on the Robinhood Chain explorer: a SEAL transfer to the dead address. How paying with SEAL works is on the <a href="pricing.html" style="color:var(--mint)">Pricing</a> page.</p></div>
+    </div>
+  </div></section>
+</main>
+
+<script src="assets/sm.js?v=l7"></script>
+<script src="assets/bg.js?v=l7"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const n = x => Number(x).toLocaleString('en-US');
+  try {
+    const r = await fetch('https://sealmind-relay.sealmind3.workers.dev/burns');
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    const ex = String(j.explorer || '').replace(/\/$/, '');
+    $('bTot').textContent = n(j.totalSeal); $('bN').textContent = n(j.payments); $('bUsd').textContent = '$' + Number(j.creditsUsd).toFixed(2);
+    $('bDead').href = ex + '/address/' + j.burnedTo; $('bDead').textContent = j.burnedTo.slice(0, 6) + '…' + j.burnedTo.slice(-4);
+    const tb = $('bt').tBodies[0]; tb.replaceChildren();
+    if (!j.recent.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 4; td.className = 'muted'; td.textContent = 'No SEAL payments yet.'; }
+    for (const b of j.recent) {
+      const tr = tb.insertRow();
+      tr.insertCell().textContent = new Date(b.at * 1000).toISOString().slice(0, 16).replace('T', ' ');
+      const c1 = tr.insertCell(); c1.className = 'num'; c1.textContent = n(b.seal);
+      const c2 = tr.insertCell(); c2.className = 'num'; c2.textContent = '$' + Number(b.usd).toFixed(2);
+      const a = document.createElement('a'); a.href = ex + '/tx/' + b.tx; a.target = '_blank'; a.rel = 'noopener'; a.className = 'mono'; a.textContent = b.tx.slice(0, 10) + '…' + b.tx.slice(-6);
+      tr.insertCell().append(a);
+    }
+    $('bE').textContent = 'Live from the relay. Updated ' + new Date().toISOString().slice(11, 16) + ' UTC.';
+  } catch (e) {
+    $('bE').textContent = 'Could not load the list right now. Try again in a minute.';
+  }
+})();
+</script>
+</body>
+</html>
