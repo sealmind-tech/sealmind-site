@@ -377,7 +377,8 @@
   $('payH').onclick = () => {
     const v = ($('payTx').value.match(/0x[0-9a-fA-F]{64}/) || [])[0];
     if (!v) { $('payE').classList.remove('good'); $('payE').textContent = 'Paste the transaction hash (0x… 64 characters) or its explorer link.'; return; }
-    if (claiming) return;
+    if (!token) { $('payE').classList.remove('good'); $('payE').textContent = 'Start a chat first (send one message), so this page has your session. Then click Add again.'; return; }
+    claiming = null; // a stuck earlier check must not block a new one
     $('payE').classList.remove('good'); payState = { sent: true };
     claimLoop(v.toLowerCase(), payOpt.chain);
   };
