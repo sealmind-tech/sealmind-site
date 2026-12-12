@@ -15,29 +15,31 @@
   <section class="phead"><div class="wrap">
     <span class="eyebrow rv">Safety · rules · limits</span>
     <h1 class="rv d1">Private doesn't mean<br><span class="grad">anything goes.</span></h1>
-    <p class="lead rv d2">We can't read your chats, so safety runs where your words are: inside the enclave. Here's how it works, what's not allowed, and where the limits are.</p>
+    <p class="lead rv d2">We can't read your chats, so safety can't depend on reading them. Here is what is in place today, what's not allowed, and where the limits are.</p>
     <p class="rv d3" style="margin-top:14px"><a class="btn ghost" href="terms.html#u-rules">Read the full rules →</a></p>
   </div></section>
 
   <section class="band" style="padding-top:30px"><div class="wrap hero-grid">
     <div class="card rv" style="padding:26px">
-      <h3>Safety check inside the enclave <span class="tag warn">not live yet</span></h3>
-      <p class="muted">Planned: a small safety model reviews each answer before it leaves the enclave. If it breaks the rules, the answer is blocked. In the closed test, safety comes from the models' own built-in rules.</p>
+      <h3>Safety built into the models <span class="tag ok">live</span></h3>
+      <p class="muted">Every model we offer comes with its makers' safety training, meant to refuse clearly harmful requests. Some providers also host "uncensored" versions with those rules removed. Our relay only allows the five listed models, so those versions can't be reached through SealMind.</p>
       <ul class="att" id="sf" style="margin-top:16px">
-        <li><span class="st"></span><div>Answer created inside the enclave</div></li>
-        <li><span class="st"></span><div>Safety model checks it, still inside</div></li>
-        <li><span class="st"></span><div>Pass: sealed and sent to you<small>Fail: blocked, one strike on the session or key</small></div></li>
-        <li><span class="st"></span><div>Only a strike count leaves the enclave<small>never the content</small></div></li>
+        <li><span class="st"></span><div>Your message is sealed in your browser</div></li>
+        <li><span class="st"></span><div>The relay checks the model is on the allowed list<small>no uncensored versions</small></div></li>
+        <li><span class="st"></span><div>The model answers inside the enclave<small>with its own safety rules</small></div></li>
+        <li><span class="st"></span><div>The answer is sealed back to you<small>we never see it</small></div></li>
       </ul>
     </div>
     <div class="card rv d1" style="padding:26px">
-      <h3>Strikes <span class="tag warn">not live yet</span></h3>
-      <p class="muted">Planned: strikes are tied to a session or key, not to a person. Repeated strikes stop access.</p>
-      <div style="display:flex;gap:10px;margin:18px 0" id="strk">
-        <span class="tag">1 · warning</span><span class="tag">2 · slowed</span><span class="tag">3 · blocked</span>
-      </div>
-      <button class="btn ghost sm" id="sim" type="button">Preview a blocked answer</button>
-      <div id="simo" class="small muted" style="margin-top:12px;min-height:20px"></div>
+      <h3>Stopping abuse <span class="tag ok">live</span></h3>
+      <p class="muted">Without reading anything, we can still limit how SealMind is used.</p>
+      <ul class="muted" style="margin:14px 0 0;padding-left:20px;display:grid;gap:8px">
+        <li>Daily free limits and a shared daily free budget.</li>
+        <li>30 API calls a minute per key.</li>
+        <li>Invite code during the test; a captcha when open access starts.</li>
+        <li>No access from sanctioned regions.</li>
+        <li>Credit keys and API keys reported for abuse can be blocked. Write to hello@sealmind.tech with the payment transaction or what you saw.</li>
+      </ul>
     </div>
   </div></section>
 
@@ -69,6 +71,7 @@
         <li>Confidential computing reduces risk. It does not remove all of it.</li>
         <li>Hardware bugs and side channels are possible.</li>
         <li>If someone gets your device or your credit key, they can use your credits.</li>
+        <li>Model safety rules can sometimes be worked around. We can't see when that happens.</li>
         <li>The relay sees message size, time, model name, your session token, your credit account id and your IP address.</li>
         <li>Payments are public on chain, with your wallet address.</li>
       </ul>
@@ -90,18 +93,6 @@
     }
   }
   loop();
-  let s = 0;
-  document.getElementById('sim').onclick = async e => {
-    e.target.disabled = true;
-    const o = document.getElementById('simo');
-    o.textContent = 'Safety model checking inside enclave…'; await SM.sleep(900);
-    s = Math.min(3, s + 1);
-    [...document.querySelectorAll('#strk .tag')].forEach((t, i) => t.className = 'tag' + (i < s ? (s === 3 ? ' warn' : ' vi') : ''));
-    o.innerHTML = s < 3 ? `Answer blocked. Strike ${s} of 3. <span style="color:var(--mint)">No content left the enclave.</span>` : 'Preview only: access blocked after 3 strikes. Click again to reset.';
-    if (s === 3) s = -0;
-    if (o.textContent.includes('reset')) s = 0;
-    e.target.disabled = false;
-  };
 })();
 </script>
 </body>

@@ -58,7 +58,7 @@
       <a href="#t-end">8. Ending access</a>
       <b>ACCEPTABLE USE</b>
       <a href="#u-rules">9. Not allowed</a>
-      <a href="#u-strikes">10. Strikes</a>
+      <a href="#u-strikes">10. Enforcement</a>
       <a href="#u-regions">11. Regions and sanctions</a>
       <b>PRIVACY</b>
       <a href="#p-see">12. What we see</a>
@@ -164,15 +164,13 @@
       </section>
 
       <section id="u-strikes">
-        <h2>10. Strikes <span class="tag warn">not live yet</span></h2>
-        <p>A safety model checks answers <strong>inside the enclave</strong>. If an answer breaks the rules, it is blocked and one strike is added to the API key or wallet. Only the strike count leaves the enclave, never the content.</p>
-        <div class="strikes">
-          <div class="card"><div class="k">1</div><p>Answer blocked, warning shown.</p></div>
-          <div class="card"><div class="k">2</div><p>Answer blocked, 24 hour pause.</p></div>
-          <div class="card"><div class="k">3</div><p>Key or wallet blocked.</p></div>
-          <div class="card"><div class="k">!</div><p>Severe cases, like child safety, are blocked at once.</p></div>
-        </div>
-        <p>Strikes reset after 30 days without a new one. If you think a strike is wrong, write to hello@sealmind.tech with your key ID or wallet address. Don't send the chat content. We can't see it, and we don't need it.</p>
+        <h2>10. Enforcement</h2>
+        <p>We can't read chats, so we don't scan them. The models have their own safety rules, and we only offer models that keep them. We act on what we can see: limits, payments and reports.</p>
+        <ul>
+          <li>We may block a credit key or API key that is reported for abuse and that we have good reason to believe broke these rules, or when the law requires it.</li>
+          <li>Severe cases, like child safety, are blocked at once and may be reported to the authorities.</li>
+          <li>To report abuse, or if you think your key was blocked by mistake, write to hello@sealmind.tech with the payment transaction or your account id. Don't send chat content. We can't verify it and don't need it.</li>
+        </ul>
       </section>
 
       <section id="u-regions">
@@ -187,7 +185,7 @@
           <li><strong>What the relay sees:</strong> the size and time of each request, your session token, the model used, and your IP address for rate limits and region blocking.</li>
           <li><strong>Credits:</strong> an account id made from your credit key (a one-way hash, not the key itself), your balance, and the payments added to it. Your wallet address is public on chain with each payment.</li>
           <li><strong>Captcha:</strong> when open access starts, a Cloudflare Turnstile check runs before a session starts. Cloudflare processes that check.</li>
-          <li><strong>Safety:</strong> the strike count per key or wallet, nothing else.</li>
+          <li><strong>Safety:</strong> a list of blocked account ids, nothing else.</li>
         </ul>
       </section>
 

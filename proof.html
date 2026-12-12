@@ -56,8 +56,17 @@
       <div class="tbl-wrap" style="margin-top:14px"><table>
         <thead><tr><th>TIME (UTC)</th><th>MODEL</th><th>RESULT</th><th>SECONDS</th></tr></thead>
         <tbody id="log"><tr><td colspan="4" class="muted">No checks yet.</td></tr></tbody></table></div>
-      <p class="muted small" style="margin-top:14px">A public on-chain record of checks is <span class="tag warn">not live yet</span>.</p>
+      <p class="muted small" style="margin-top:14px">Compare your result with the <a href="#plog" style="color:var(--mint)">public proof log</a> below.</p>
     </div>
+  </div></section>
+
+  <section class="band" id="plog" style="padding-top:0"><div class="wrap">
+    <div class="sec-head"><div><h2 class="rv">Public proof log <span class="tag ok" style="vertical-align:middle;margin-left:8px">live</span></h2>
+      <p class="muted rv d1">Every 30 minutes the relay fetches one model's enclave report and records its identity: the code measurement and the signing key. If the provider changes the software or the key, a new row appears here for everyone to see. The relay only records what was served; your browser verifies it, so run a check above and see your result marked in the log.</p></div></div>
+    <div class="tbl-wrap rv"><table>
+      <thead><tr><th>MODEL</th><th>PART</th><th>CODE MEASUREMENT</th><th>SIGNING KEY</th><th>FIRST SEEN (UTC)</th><th>LAST SEEN (UTC)</th></tr></thead>
+      <tbody id="plb"><tr><td colspan="6" class="muted">Loading the log…</td></tr></tbody></table></div>
+    <p class="muted small" id="plm" style="margin-top:12px"></p>
   </div></section>
 
   <section class="band" style="padding-top:0"><div class="wrap">
@@ -103,6 +112,32 @@
     log.prepend(tr);
     while (log.children.length > 8) log.lastChild.remove();
   }
+  // ---- public proof log ----
+  const short = h => (h ? String(h).slice(0, 10) + '…' + String(h).slice(-6) : '—');
+  const nice = { 'z-ai/glm-5.3-flash': 'GLM-5.3 Flash', 'deepseek-ai/DeepSeek-V4.1-Flash-1017': 'DeepSeek V4.1 Flash', 'Qwen/Qwen3.6-35B-A3B-FP8': 'Qwen3.6 35B', 'Qwen/Qwen3.8-27B': 'Qwen3.8 27B', 'Qwen/Qwen3-VL-30B-A3B-Instruct': 'Qwen3-VL 30B' };
+  const utc = t => new Date(t * 1000).toISOString().slice(0, 16).replace('T', ' ');
+  let plog = [], mine = null;
+  function drawLog() {
+    const b = $('plb'); b.textContent = '';
+    if (!plog.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.className = 'muted'; td.textContent = 'No entries yet. The first check runs within 30 minutes.'; tr.append(td); b.append(tr); return; }
+    let hit = false;
+    for (const e of plog) {
+      const tr = document.createElement('tr');
+      const td = (t, c) => { const d = document.createElement('td'); if (c) d.className = c; d.textContent = t; return d; };
+      const m = td(nice[e.model] || e.model);
+      const match = mine && mine.model === e.model && (e.part === 'gateway' ? short(e.compose) === mine.gw : mine.models.some(x => x.compose === short(e.compose) && x.key === short(e.signer)));
+      if (match) { hit = true; const tg = document.createElement('span'); tg.className = 'tag ok'; tg.style.marginLeft = '8px'; tg.textContent = 'matches your check'; m.append(tg); }
+      tr.append(m, td(e.part), td(short(e.compose), 'mono'), td(short(e.signer), 'mono'), td(utc(e.first_seen), 'mono'), td(utc(e.last_seen), 'mono'));
+      b.append(tr);
+    }
+    if (mine) $('plm').textContent = hit ? '✓ What your browser verified for ' + (nice[mine.model] || mine.model) + ' is in the public log.' : 'Your check for ' + (nice[mine.model] || mine.model) + ' is not in the log yet. New identities appear after the next check of that model.';
+  }
+  fetch(RELAY + '/proof-log').then(r => r.json()).then(j => {
+    plog = j.entries || [];
+    drawLog();
+    if (!mine) $('plm').textContent = j.checkedAt ? 'Last recorded ' + utc(j.checkedAt) + ' UTC. ' + plog.length + ' identities in the last 90 days.' : '';
+  }).catch(() => { $('plb').innerHTML = '<tr><td colspan="6" class="muted">The log could not be loaded right now.</td></tr>'; });
+
   function stat(id, v, d, ok) { $(id).textContent = v; $(id).style.color = ok ? 'var(--mint)' : 'var(--amber)'; $(id + 'd').textContent = d; }
 
   async function run() {
@@ -129,6 +164,7 @@
         set(i, steps[i][0] ? 'ok' : 'bad', steps[i][1]);
       }
       const ok = steps.every(x => x[0]);
+      if (ok) { mine = { model: sel.value, gw: s.gateway.compose, models: s.models }; drawLog(); }
       stat('sG', gOk ? 'UpToDate' : s.gateway.tcb, 'Intel TDX', gOk);
       stat('sM', mOk ? 'UpToDate' : (m.tcb || 'failed'), s.models.length + ' report' + (s.models.length > 1 ? 's' : ''), mOk);
       stat('sP', pOk ? 'On' : 'Not verified', s.models.length + ' GPU' + (s.models.length > 1 ? 's' : ''), pOk);
