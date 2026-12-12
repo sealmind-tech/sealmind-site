@@ -3,6 +3,7 @@ const SM = (() => {
   const PAGES = [
     ['index.html', 'Home'],
     ['chat.html', 'Private AI', 'ai'],
+    ['chat.html#agents', 'Agents'],
     ['proof.html', 'Proof'],
     ['developers.html', 'Developers'],
     ['pricing.html', 'Pricing'],

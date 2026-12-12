@@ -83,6 +83,23 @@
   .meta .tag.in,.meta .tag.shine::after,.bub.sealing::after,.bub.sealed,.msg.think .av,.pipe.busy .wire,#send.lockfx svg,#send.lockfx::after,.model.pick,.att li.ok .st,.verified.on,.quota .bar i::after,.empty h2,.empty p,.sugs button{animation:none!important}
   .bub.stream::after{animation:none}
 }
+.agent{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.02);text-align:left;width:100%;transition:border-color .2s,background .2s;color:inherit;cursor:pointer}
+.agent:hover{border-color:var(--line2)}
+.agent.on{border-color:var(--vio,#8f7dff);background:rgba(143,125,255,.09)}
+.agent b{display:block;font-weight:600;font-size:14px}
+.agent small{color:var(--dim);font:12px var(--mono)}
+.agent .ed{font:12px var(--mono);color:var(--dim);padding:2px 6px;border-radius:8px;border:1px solid transparent}
+.agent .ed:hover{border-color:var(--line2);color:var(--text)}
+.agf{display:grid;gap:10px;margin-top:12px}
+.agf label{font-size:13px;color:var(--dim);display:grid;gap:6px}
+.agf input,.agf textarea,.agf select{width:100%;box-sizing:border-box;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:10px 12px;font:14px var(--sans,inherit)}
+.agf textarea{min-height:120px;resize:vertical}
+.agt{display:flex;flex-wrap:wrap;gap:6px}
+.agt button{font-size:12.5px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);cursor:pointer}
+.agt button:hover{border-color:var(--mint)}
+.agcode{max-height:220px;overflow:auto;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.5 var(--mono);white-space:pre;margin:10px 0 0}
+.agbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.agbar .sp{flex:1}
 </style>
 </head>
 <body class="chatpage" data-page="chat.html">
@@ -90,6 +107,9 @@
 <div class="chat-app">
   <aside class="side card" id="side">
     <button class="btn pri" id="newc" type="button" style="width:100%">+ New private chat</button>
+    <h4>AGENTS</h4>
+    <div id="agents" style="display:grid;gap:8px"></div>
+    <button class="btn ghost sm" id="newAg" type="button" style="width:100%">+ Build an agent</button>
     <h4>MODEL</h4>
     <div id="models" style="display:grid;gap:8px"></div>
     <div class="quota">

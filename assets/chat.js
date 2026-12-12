@@ -14,6 +14,17 @@
     { id: 'Qwen/Qwen3-VL-30B-A3B-Instruct', name: 'Qwen3-VL 30B', note: 'light · short chats', inp: 0.15, out: 0.55 },
   ];
   const SYSTEM = 'You are SealMind, a helpful private assistant. Answer clearly and briefly. Do not claim to know anything about the user beyond this chat.';
+  // ---------- agents: name + instructions + model, kept only in this browser ----------
+  const AG_TEMPLATES = [
+    { name: 'Writing coach', model: 'z-ai/glm-5.3-flash', instr: 'You are a friendly writing coach. Improve the text the user sends: fix grammar, make it clearer and shorter, keep their voice. Show the improved version first, then list the main changes in 3 short bullets.' },
+    { name: 'Contract explainer', model: 'deepseek-ai/DeepSeek-V4.1-Flash-1017', instr: 'You explain contracts and legal letters in plain words. Summarize what the document says, list the duties, deadlines, costs and risks, and point out anything unusual. Say clearly that you are not a lawyer and this is not legal advice.' },
+    { name: 'Code reviewer', model: 'Qwen/Qwen3.8-27B', instr: 'You are a careful senior code reviewer. Find bugs, security issues and unclear code in what the user sends. Rank findings by severity, show the fixed code, and keep explanations short.' },
+    { name: 'Language tutor', model: 'Qwen/Qwen3.6-35B-A3B-FP8', instr: 'You are a patient language tutor. Reply in the language the user is learning, at their level. Correct their mistakes gently at the end of each reply, with a short explanation.' },
+  ];
+  const AG_MAX = 20, AG_INSTR_MAX = 4000;
+  const agLoad = () => { try { const a = JSON.parse(localStorage.getItem('sm_agents') || '[]'); return Array.isArray(a) ? a.filter(x => x && typeof x.name === 'string' && typeof x.instr === 'string').slice(0, AG_MAX) : []; } catch { return []; } };
+  const agSave = list => { try { localStorage.setItem('sm_agents', JSON.stringify(list.slice(0, AG_MAX))); return true; } catch { return false; } };
+  let agents = agLoad(), agent = null; // agent = null → default assistant
   let model = MODELS[0], free = 10, max = 10, credits = null, busy = false, history = [], ctl = null;
   let H = { mode: 'closed', captcha: false, turnstileSiteKey: null, payments: null, freeDaily: 10 }; // from relay /health
   const checked = new Map(); // model id -> summary
@@ -413,7 +424,8 @@
     $('send').classList.remove('lockfx'); void $('send').offsetWidth; $('send').classList.add('lockfx');
     $('pipe').classList.add('busy');
     history.push({ role: 'user', content: text });
-    const msgs = [{ role: 'system', content: SYSTEM }, ...history.slice(-12)];
+    const sys = agent ? SYSTEM + '\n\nYou are now the agent "' + agent.name + '". Follow these instructions from the user who built you:\n' + agent.instr : SYSTEM;
+    const msgs = [{ role: 'system', content: sys }, ...history.slice(-12)];
 
     const aiMsg = addMsg('ai', '');
     aiMsg.querySelector('.bub').innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
@@ -497,6 +509,96 @@
   $('recheck').onclick = () => verify(true);
   $('sideBtn').onclick = () => { $('side').classList.toggle('show'); $('insp').classList.remove('show'); };
   $('inspBtn').onclick = () => { $('insp').classList.toggle('show'); $('side').classList.remove('show'); };
+
+  // ---------- agents UI ----------
+  const escH = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  function renderAgents() {
+    const row = (a, i) => `<div class="agent ${a === agent ? 'on' : ''}" role="button" tabindex="0" data-i="${i}">
+      <span><b>${escH(a ? a.name : 'SealMind assistant')}</b><small>${a ? escH((MODELS.find(m => m.id === a.model) || MODELS[0]).name) : 'default'}</small></span>
+      ${a ? `<button type="button" class="ed" data-e="${i}" aria-label="Edit agent">edit</button>` : ''}</div>`;
+    $('agents').innerHTML = row(null, -1) + agents.map(row).join('');
+  }
+  function freshChat(title, sub) {
+    if (ctl) ctl.abort();
+    history = [];
+    $('msgs').innerHTML = '';
+    const d = document.createElement('div'); d.className = 'empty'; d.id = 'empty';
+    d.innerHTML = '<div class="orb"></div><h2 style="font-size:30px"></h2><p class="muted"></p>';
+    d.querySelector('h2').textContent = title; d.querySelector('p').textContent = sub;
+    $('msgs').append(d);
+  }
+  function useAgent(a) {
+    agent = a;
+    const m = a && MODELS.find(x => x.id === a.model);
+    if (m && m !== model) { model = m; renderModels(); if (!checked.has(model.id)) verify(); }
+    renderAgents();
+    freshChat(a ? a.name : 'Ask anything, privately.', a ? 'Your agent runs on ' + model.name + ' inside the verified enclave. Its instructions and your messages are sealed in this browser.' : 'Your message is sealed in this browser before it leaves. Only the verified enclave can open it.');
+    $('side').classList.remove('show');
+    SM.toast(a ? 'Agent ' + a.name + ' is ready' : 'Default assistant');
+  }
+  function sdkCode(a) {
+    return `// node agent.mjs   (SEALMIND_API_KEY=smk_… , sealmind.mjs from sealmind.tech/developers)
+import { createClient } from './sealmind.mjs';
+const ai = createClient();
+const AGENT = ${JSON.stringify({ name: a.name, model: a.model, instructions: a.instr }, null, 2)};
+const history = [];
+export async function ask(text) {
+  history.push({ role: 'user', content: text });
+  const r = await ai.chat({ model: AGENT.model, messages: [{ role: 'system', content: AGENT.instructions }, ...history.slice(-12)] });
+  history.push({ role: 'assistant', content: r.text });
+  return r; // r.text, r.verified
+}
+console.log((await ask(process.argv.slice(2).join(' ') || 'Hello')).text);`;
+  }
+  function openBuilder(i) {
+    const a = i >= 0 ? agents[i] : { name: '', instr: '', model: model.id };
+    const md = SM.modal(`<h3>${i >= 0 ? 'Edit agent' : 'Build an agent'}</h3>
+      <p class="muted small">Give it a name, tell it how to behave, pick a model. No code needed. The agent is saved only in this browser, and its instructions are sealed with every message, like your chats.</p>
+      <div class="agt" id="agT"><span class="small muted" style="align-self:center">Start from:</span>${AG_TEMPLATES.map((t, k) => `<button type="button" data-t="${k}">${escH(t.name)}</button>`).join('')}</div>
+      <div class="agf">
+        <label>Name<input id="agN" maxlength="40" autocomplete="off" placeholder="e.g. Contract explainer"></label>
+        <label>Instructions<textarea id="agI" maxlength="${AG_INSTR_MAX}" placeholder="What should the agent do, how should it answer, what should it avoid?"></textarea></label>
+        <label>Model<select id="agM">${MODELS.map(m => `<option value="${m.id}">${escH(m.name)} · ${escH(m.note)}</option>`).join('')}</select></label>
+      </div>
+      <div class="small" id="agE" style="color:#ff8a8a;min-height:1em;margin-top:8px"></div>
+      <div class="agbar"><button class="btn pri sm" id="agS" type="button">${i >= 0 ? 'Save' : 'Create and chat'}</button>
+        ${i >= 0 ? '<button class="btn ghost sm" id="agC" type="button">Use as code (SDK)</button><span class="sp"></span><button class="btn ghost sm" id="agD" type="button">Delete</button>' : ''}</div>
+      <div id="agX" hidden><p class="muted small" style="margin:12px 0 0">Run this agent from your own app with the <a href="developers.html" style="color:var(--mint)">SealMind SDK</a>. It pays from your credits with your API key (Credit key → Copy API key).</p><pre class="agcode" id="agP"></pre><button class="btn ghost sm" id="agCp" type="button" style="margin-top:8px">Copy code</button></div>`);
+    const q = id => md.querySelector('#' + id);
+    q('agN').value = a.name; q('agI').value = a.instr; q('agM').value = MODELS.some(m => m.id === a.model) ? a.model : MODELS[0].id;
+    q('agT').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const t = AG_TEMPLATES[+b.dataset.t]; q('agN').value = t.name; q('agI').value = t.instr; q('agM').value = t.model; };
+    q('agS').onclick = () => {
+      const name = q('agN').value.trim(), instr = q('agI').value.trim(), mid = q('agM').value;
+      if (!name) { q('agE').textContent = 'Give the agent a name.'; return; }
+      if (instr.length < 10) { q('agE').textContent = 'Write a few words of instructions.'; return; }
+      if (i < 0 && agents.length >= AG_MAX) { q('agE').textContent = 'You can keep up to ' + AG_MAX + ' agents. Delete one first.'; return; }
+      const na = { name: name.slice(0, 40), instr: instr.slice(0, AG_INSTR_MAX), model: mid, at: Date.now() };
+      if (i >= 0) agents[i] = na; else agents.push(na);
+      if (!agSave(agents)) { q('agE').textContent = 'This browser blocked saving. The agent works until you close the tab.'; }
+      md.classList.remove('open');
+      useAgent(na);
+    };
+    if (i >= 0) {
+      q('agC').onclick = () => { q('agX').hidden = false; q('agP').textContent = sdkCode(agents[i]); };
+      q('agCp').onclick = () => SM.copy(sdkCode(agents[i]), q('agCp'));
+      q('agD').onclick = () => {
+        if (q('agD').dataset.sure !== '1') { q('agD').dataset.sure = '1'; q('agD').textContent = 'Click again to delete'; return; }
+        const was = agents[i]; agents.splice(i, 1); agSave(agents); md.classList.remove('open');
+        if (agent === was) useAgent(null); else renderAgents();
+      };
+    }
+  }
+  $('agents').onclick = e => {
+    if (busy) return;
+    const ed = e.target.closest('[data-e]'); if (ed) { openBuilder(+ed.dataset.e); return; }
+    const r = e.target.closest('.agent'); if (!r) return;
+    const i = +r.dataset.i; useAgent(i >= 0 ? agents[i] : null);
+  };
+  $('agents').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('agent')) { e.preventDefault(); e.target.click(); } };
+  $('newAg').onclick = () => openBuilder(-1);
+  renderAgents();
+  if (location.hash === '#agents') setTimeout(() => openBuilder(-1), 300);
+  window.addEventListener('hashchange', () => { if (location.hash === '#agents') openBuilder(-1); });
 
   renderModels(); renderQuota();
   // Relay settings: open/closed, captcha site key, payments (USDC on Arbitrum), daily free count.
