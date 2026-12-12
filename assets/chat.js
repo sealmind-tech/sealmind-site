@@ -14,7 +14,7 @@
     { id: 'Qwen/Qwen3-VL-30B-A3B-Instruct', name: 'Qwen3-VL 30B', note: 'light · short chats', inp: 0.15, out: 0.55 },
   ];
   const SYSTEM = 'You are SealMind, a helpful private assistant. Answer clearly and briefly. Do not claim to know anything about the user beyond this chat.';
-  let model = MODELS[0], free = 10, busy = false, history = [], ctl = null;
+  let model = MODELS[0], free = 10, max = 10, busy = false, history = [], ctl = null;
   const checked = new Map(); // model id -> summary
 
   const store = {
@@ -22,8 +22,8 @@
     set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} },
   };
   const today = new Date().toISOString().slice(0, 10);
-  try { const q = JSON.parse(localStorage.getItem('sm_q') || '{}'); if (q.d === today) free = q.n; } catch {}
-  const saveQ = () => { try { localStorage.setItem('sm_q', JSON.stringify({ d: today, n: free })); } catch {} };
+  try { const q = JSON.parse(localStorage.getItem('sm_q') || '{}'); if (q.max > 0) max = free = q.max; if (q.d === today) free = Math.min(q.n, max); } catch {}
+  const saveQ = () => { try { localStorage.setItem('sm_q', JSON.stringify({ d: today, n: free, max })); } catch {} };
 
   let token = null, tokenExp = 0, ai = null;
   try { const t = JSON.parse(store.get('sm_tok') || 'null'); if (t && t.exp > Date.now() + 60e3) { token = t.token; tokenExp = t.exp; } } catch {}
@@ -41,8 +41,8 @@
     }).join('');
   }
   function renderQuota() {
-    $('qv').textContent = Math.max(0, free) + ' / 10';
-    $('qb').style.width = (Math.max(0, free) * 10) + '%';
+    $('qv').textContent = Math.max(0, free) + ' / ' + max;
+    $('qb').style.width = (Math.max(0, Math.min(free, max)) / max * 100) + '%';
   }
   function setGauge(v) {
     $('garc').style.strokeDashoffset = 251 - 251 * v / 100;
@@ -136,6 +136,10 @@
     if (!r.ok) throw Object.assign(new Error(j.error || 'session_failed'), { code: j.error, status: r.status });
     token = j.token; tokenExp = Date.now() + j.ttl * 1000;
     store.set('sm_tok', JSON.stringify({ token, exp: tokenExp }));
+    // The daily limit comes from the relay. The count shown here is only a local estimate;
+    // the relay decides (429 when used up), so a raised limit works without clearing the browser.
+    const n = Number(j.freeDaily);
+    if (n > 0 && n !== max) { free = Math.max(0, free + n - max); max = n; saveQ(); renderQuota(); }
     ai = null; // new token → new client (keeps verification cheap: cache is per client)
     return token;
   }
@@ -175,7 +179,6 @@
   async function send(text) {
     text = text.trim();
     if (!text || busy) return;
-    if (free <= 0) return SM.toast('Free messages for today are used up. They reset at 00:00 UTC.');
     if (!(await ensureSession())) return;
     if (!checked.get(model.id)) { await verify(true); if (!checked.get(model.id)) return; }
     busy = true; $('send').disabled = true;
@@ -208,7 +211,7 @@
       });
       if (first) setMeta(me, tag('sealed · E2EE v4', 'ok'));
       history.push({ role: 'assistant', content: (r.text || '').trim() });
-      free--; saveQ(); renderQuota();
+      free = Math.max(0, free - 1); saveQ(); renderQuota();
       const secs = ((performance.now() - t0) / 1000).toFixed(1);
       setMeta(aiMsg, tag('opened on your device', 'ok'), tag(model.name), tag('checking signature…', 'vi'));
       $('cM').textContent = model.name;
