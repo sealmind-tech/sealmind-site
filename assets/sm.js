@@ -118,7 +118,7 @@ const SM = (() => {
     modal(`<h3>What is live today</h3>
       <p class="muted small">SealMind is in a closed test. Here is exactly what works and what does not yet.</p>
       <ul class="flow">
-        ${row('Private AI chat', 'Invite code needed. 10 free messages a day. 3 models.', true)}
+        ${row('Private AI chat', 'Invite code needed. 10 free messages a day. 5 models.', true)}
         ${row('Enclave checks in your browser', 'Hardware report, GPU mode, key and answer signature.', true)}
         ${row('Paid plans', 'No payments are taken today.', false)}
         ${row('Developer API and SDK', 'No public API keys yet.', false)}

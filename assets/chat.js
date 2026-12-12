@@ -10,6 +10,8 @@
     { id: 'z-ai/glm-5.3-flash', name: 'GLM-5.3 Flash', note: 'fast · default', inp: 0.08, out: 0.50 },
     { id: 'deepseek-ai/DeepSeek-V4.1-Flash-1017', name: 'DeepSeek V4.1 Flash', note: 'smarter', inp: 0.30, out: 1.20 },
     { id: 'Qwen/Qwen3.6-35B-A3B-FP8', name: 'Qwen3.6 35B', note: 'balanced', inp: 0.17, out: 1.10 },
+    { id: 'Qwen/Qwen3.8-27B', name: 'Qwen3.8 27B', note: 'newest · reasoning', inp: 0.04, out: 1.35 },
+    { id: 'Qwen/Qwen3-VL-30B-A3B-Instruct', name: 'Qwen3-VL 30B', note: 'light · short chats', inp: 0.15, out: 0.55 },
   ];
   const SYSTEM = 'You are SealMind, a helpful private assistant. Answer clearly and briefly. Do not claim to know anything about the user beyond this chat.';
   let model = MODELS[0], free = 10, busy = false, history = [], ctl = null;
