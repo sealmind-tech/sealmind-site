@@ -177,12 +177,12 @@
         model: model.id, messages: msgs, signal: ctl.signal,
         onDelta: (_, full) => {
           if (first) { first = false; setMeta(me, tag('sealed · E2EE v4', 'ok'), tag('X25519 + XChaCha20-Poly1305')); setMeta(aiMsg, tag('opening on your device…', 'vi')); packet($('k2'), -1).then(() => packet($('k1'), -1)); }
-          const b = aiMsg.querySelector('.bub'); b.textContent = full;
+                    const b = aiMsg.querySelector('.bub'); b.textContent = full.replace(/^\s+/, '');
           $('msgs').scrollTop = $('msgs').scrollHeight;
         },
       });
       if (first) setMeta(me, tag('sealed · E2EE v4', 'ok'));
-      history.push({ role: 'assistant', content: r.text });
+      history.push({ role: 'assistant', content: (r.text || '').trim() });
       free--; saveQ(); renderQuota();
       const secs = ((performance.now() - t0) / 1000).toFixed(1);
       setMeta(aiMsg, tag('opened on your device', 'ok'), tag(model.name), tag('checking signature…', 'vi'));
