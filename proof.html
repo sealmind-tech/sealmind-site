@@ -49,11 +49,11 @@
     <div class="sec-head"><div><h2 class="rv">What gets checked</h2><p class="muted rv d1">Your browser runs these before sending a single word.</p></div></div>
     <div class="grid g2">
       <div class="card feat rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9z"/></svg></div>
-        <h3>CPU hardware report</h3><p>A signed report from the processor (AMD SEV-SNP or Intel TDX) proves the machine is a real confidential VM, signed by the chip maker's keys.</p></div>
+        <h3>CPU hardware report</h3><p>A signed report from the processor (Intel TDX) proves the machine is a real confidential VM, signed by the chip maker's keys.</p></div>
       <div class="card feat rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 17v3M10 17v3M14 17v3M18 17v3"/></svg></div>
-        <h3>GPU confidential mode</h3><p>The GPU report shows NVIDIA confidential computing is on, so model memory is protected too.</p></div>
+        <h3>GPU confidential mode</h3><p>The GPU report shows confidential computing is on, so model memory is protected too.</p></div>
       <div class="card feat rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h9"/></svg></div>
-        <h3>Code hash in a public log</h3><p>The hash of the code running inside must match a build published in a public transparency log (Sigstore). Changed code means a failed check.</p></div>
+        <h3>Code measurement in the report</h3><p>The signed report includes hashes of the system image and app setup running inside. Your browser shows them, so any change is visible.</p></div>
       <div class="card feat rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg></div>
         <h3>Key bound to the enclave</h3><p>The encryption key your message is sealed to is part of the signed report. Only that exact enclave can open it.</p></div>
     </div>
@@ -81,7 +81,7 @@
 <script>
 (() => {
   const M = ['GPT-OSS', 'Gemma 4', 'DeepSeek V4.1 Flash', 'Kimi K3.1 Pro'];
-  const HW = ['SEV-SNP + NVIDIA CC', 'TDX + NVIDIA CC', 'SEV-SNP + NVIDIA CC'];
+  const HW = ['TDX + GPU CC', 'TDX + GPU CC', 'TDX + GPU CC'];
   const HASH = {}; M.forEach(m => HASH[m] = SM.hex(4));
   const rows = [];
   let paused = false, filter = '';
@@ -116,10 +116,10 @@
     document.getElementById('dkv').innerHTML = `
       <span>record id</span><span>${r.id}</span><span>time</span><span>${SM.utc(r.t)}</span>
       <span>model</span><span>${r.m}</span><span>hardware</span><span>${r.hw}</span>
-      <span>code hash</span><span>sha256:${r.h}${SM.hex(12)}</span><span>log entry</span><span>sigstore #${(Math.random() * 9e6 | 0) + 1e6}</span>
+      <span>code hash</span><span>sha256:${r.h}${SM.hex(12)}</span>
       <span>chain</span><span>Robinhood Chain</span><span>tx</span><span style="color:var(--violet)">${r.tx}</span>
       <span>content stored</span><span style="color:var(--mint)">none</span>`;
-    const steps = ['CPU report signature valid', 'GPU confidential mode on', 'Code hash found in public log', 'Key bound to this enclave', 'Record written on chain'];
+    const steps = ['CPU report signature valid', 'GPU confidential mode on', 'Code measurement read from report', 'Key bound to this enclave', 'Record written on chain'];
     const ul = document.getElementById('dsteps');
     ul.innerHTML = steps.map(s => `<li><span class="st"></span><div>${s}</div></li>`).join('');
     document.getElementById('drawer').classList.add('open');
