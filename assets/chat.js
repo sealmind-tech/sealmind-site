@@ -186,7 +186,8 @@
       $('ver').classList.add('bad');
       $('verT').textContent = 'Enclave check failed. Sending is blocked.';
       setGauge(10);
-      SM.toast('Enclave check failed: ' + String(e?.message || e).slice(0, 90));
+      const em = String(e?.message || e);
+      SM.toast(/not_yet_valid|expired|not yet valid/i.test(em) ? 'Your device clock looks wrong, so the enclave check failed. Turn on automatic date and time, then tap Check again.' : 'Enclave check failed: ' + em.slice(0, 90));
     }
   }
 
@@ -296,6 +297,7 @@
   function openPay() {
     if (!H.payments) return;
     const P = H.payments;
+    $('side').classList.remove('show'); $('insp').classList.remove('show'); // phones: panels sit above the page
     $('pay').hidden = false; $('payE').textContent = ''; $('payE').classList.remove('good'); payState = null; paySteps(-1);
     $('pFrom').textContent = '—';
     renderAmts();
