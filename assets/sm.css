@@ -535,3 +535,6 @@ footer .fcols{display:grid;gap:12px}
 .lp-feed ul.ck li small{display:block;font-size:11.5px;margin-top:2px}
 .lp-feed ul.ck li span:last-child{display:inline-flex}
 .mdl .kv{margin-top:6px}
+
+footer .soc a{display:inline-flex;align-items:center;gap:7px}
+footer .ca{margin:0;color:var(--dim)}
