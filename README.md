@@ -1,3 +1,5 @@
+[![SealMind on HEY Research Lab](https://heyresearch.xyz/api/badge/sealmind)](https://heyresearch.xyz/project/sealmind?utm_source=badge&utm_medium=readme)
+
 # SealMind
 
 **Private AI chat and API.** Your message is sealed in your browser before it leaves your device, and opened only inside a verified GPU enclave.
