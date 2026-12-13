@@ -72,11 +72,12 @@
     $('cN').textContent = on ? 'Pay with ETH or USDC on ' + NETS().length + (NETS().length === 1 ? ' network' : ' networks') + (sealNet ? ', or SEAL on Robinhood Chain' : '') + '. Used after your free messages.' : 'Paid credits are not live yet.';
     const hd = H.holder;
     $('hold').hidden = !hd;
+    if (typeof vSide === 'function') { if (vAddr && vAddr !== holder) vLock(); else vSide(); }
     if (hd) {
       $('holdB').style.display = holder ? 'none' : '';
       const tiers = hd.tiers || [{ min: hd.min, bonus: hd.bonus }], fm = n => n >= 1e6 ? n / 1e6 + 'M' : n.toLocaleString('en-US');
       $('holdT').textContent = holder ? 'SEAL holder ' + holder.slice(0, 6) + '…' + holder.slice(-4) + ': +' + (holderBonus || hd.bonus) + ' free messages today, ' + (hd.longerAnswers || 2) + 'x longer answers.'
-        : 'Hold SEAL, get more free messages a day: ' + tiers.map(t => fm(t.min) + '+ → +' + t.bonus).join(', ') + '. Plus longer answers and free API calls. You only sign a message, no transaction.';
+        : 'Hold SEAL, get more free messages a day: ' + tiers.map(t => fm(t.min) + '+ → +' + t.bonus).join(', ') + '. Plus longer answers, free API calls and the Seal Vault. You only sign a message, no transaction.';
     }
   }
   async function refresh() {
@@ -554,7 +555,9 @@
     $('send').classList.remove('lockfx'); void $('send').offsetWidth; $('send').classList.add('lockfx');
     $('pipe').classList.add('busy');
     history.push({ role: 'user', content: img ? [{ type: 'text', text }, { type: 'image_url', image_url: { url: img.url } }] : text });
-    const sys = agent ? SYSTEM + '\n\nYou are now the agent "' + agent.name + '". Follow these instructions from the user who built you:\n' + agent.instr : SYSTEM;
+    let sys = agent ? SYSTEM + '\n\nYou are now the agent "' + agent.name + '". Follow these instructions from the user who built you:\n' + agent.instr : SYSTEM;
+    const vn = vNotesForChat();
+    if (vn) sys += vn;
     const msgs = [{ role: 'system', content: sys }, ...forSend(history.slice(-12))];
 
     const aiMsg = addMsg('ai', '');
@@ -747,6 +750,168 @@ console.log((await ask(process.argv.slice(2).join(' ') || 'Hello')).text);`;
   }
   setTimeout(agHash, 300);
   window.addEventListener('hashchange', agHash);
+
+  // ---------- Seal Vault: private notes for SEAL holders ----------
+  // Notes are encrypted here with AES-GCM. The key comes from your wallet's signature of a fixed
+  // message and stays in this tab's memory. The relay stores only the ciphertext.
+  const VAULT_BODY_MAX = 40000, VAULT_CHAT_MAX = 20000;
+  let vKey = null, vAddr = null, vItems = [], vUse = new Set(), vMeta = { limit: 0, used: 0 }, vMd = null;
+  const te = new TextEncoder(), td = new TextDecoder();
+  const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+  const vMsg = a => 'SealMind Seal Vault key\nWallet: ' + a + '\n\nSigning this unlocks your Seal Vault in this browser. It is not a transaction and costs nothing. Only sign this on sealmind.tech.';
+  const toHex = t => '0x' + [...te.encode(t)].map(b => b.toString(16).padStart(2, '0')).join('');
+  async function vDerive(sig, addr) {
+    const bytes = Uint8Array.from(sig.replace(/^0x/, '').match(/../g).map(h => parseInt(h, 16)));
+    const base = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', bytes), 'HKDF', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: te.encode('sealmind-seal-vault-v1'), info: te.encode(addr) }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function vSeal(id, obj) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(vAddr + ':' + id) }, vKey, te.encode(JSON.stringify(obj))));
+    return 'v1.' + b64u(iv) + '.' + b64u(ct);
+  }
+  async function vOpen(id, blob, key = vKey, addr = vAddr) {
+    const [v, iv, ct] = blob.split('.');
+    if (v !== 'v1') throw new Error('format');
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64u(iv), additionalData: te.encode(addr + ':' + id) }, key, unb64u(ct));
+    return JSON.parse(td.decode(pt));
+  }
+  async function vApi(path, init = {}) {
+    const r = await fetch(RELAY + path, { ...init, headers: { Authorization: 'Bearer ' + token, ...(init.body ? { 'Content-Type': 'application/json' } : {}) } });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 || j.error === 'holder_required') { holder = null; vLock(); renderQuota(); throw new Error('Your SEAL holder check has ended (it lasts until 00:00 UTC). Check your SEAL wallet again, then open the vault.'); }
+    if (!r.ok) throw new Error(j.error === 'vault_full' ? 'Your vault is full (' + j.limit + ' notes for your tier). Delete a note, or hold more SEAL for a bigger vault.'
+      : j.error === 'too_many_writes' ? 'Too many saves in a short time. Wait a few minutes.'
+      : j.error === 'note_too_large' || j.error === 'bad_blob' ? 'This note is too long. Make it shorter.'
+      : 'The vault could not be reached (' + (j.error || r.status) + '). Try again.');
+    return j;
+  }
+  function vLock() { vKey = null; vAddr = null; vItems = []; vUse.clear(); vChip(); vSide(); }
+  function vSide() { $('vaultS').textContent = vKey ? 'Unlocked · ' + vItems.length + ' / ' + vMeta.limit + ' notes' : holder ? 'Locked · click to unlock' : 'Private notes for SEAL holders'; }
+  function vChip() {
+    const n = vItems.filter(x => vUse.has(x.id)).length;
+    $('vChip').hidden = !n; $('vChipT').textContent = '🔒 Using ' + n + (n === 1 ? ' vault note' : ' vault notes') + ' in this chat';
+  }
+  $('vChipX').onclick = () => { vUse.clear(); vChip(); if (vMd) vRender(); };
+  function vNotesForChat() {
+    const list = vItems.filter(x => vUse.has(x.id)); if (!list.length) return '';
+    let out = '\n\nThe user shared these private notes from their Seal Vault for this chat. Use them when they help. Do not repeat them word for word unless asked.\n';
+    for (const n of list) { const part = '\n### ' + n.t + '\n' + n.b + '\n'; if (out.length + part.length > VAULT_CHAT_MAX) { out += '\n[More notes were selected but left out to keep the message short.]'; break; } out += part; }
+    return out;
+  }
+  const fmtAt = s => new Date(s * 1000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+  function vModal(html) { if (vMd && vMd.classList.contains('open')) { vMd.querySelector('.box').innerHTML = '<button class="x" aria-label="Close" type="button">✕</button>' + html; vMd.querySelector('.x').onclick = () => vMd.classList.remove('open'); } else vMd = SM.modal(html); return vMd; }
+  const vq = id => vMd.querySelector('#' + id);
+  const tierTxt = () => { const t = H.holder?.vault?.tiers || [], fm = n => n >= 1e6 ? n / 1e6 + 'M' : n.toLocaleString('en-US'); return t.map(x => fm(x.min) + '+ SEAL → ' + x.bonus + ' notes').join(' · '); };
+  async function vaultOpen() {
+    const vc = H.holder?.vault;
+    if (!vc) { SM.toast('Seal Vault is not live yet.'); return; }
+    if (!holder) {
+      vModal(`<h3>Seal Vault</h3>
+        <p class="muted small">Private notes only you can open. Save facts, drafts, plans or instructions, then let SealMind use them in a chat when you choose.</p>
+        <ol class="vsteps"><li>Notes are encrypted in this browser with a key from your wallet signature.</li><li>SealMind's server only stores scrambled data it cannot read.</li><li>A note is opened only here, and sent sealed to the verified enclave when you pick it for a chat.</li></ol>
+        <p class="small" style="margin:12px 0 0">For SEAL holders: ${escH(tierTxt())}.</p>
+        <div class="agbar"><button class="btn pri sm" id="vHold" type="button">Check my SEAL wallet</button></div>`);
+      vq('vHold').onclick = () => { vMd.classList.remove('open'); $('holdB').click(); };
+      return;
+    }
+    if (!vKey || vAddr !== holder) return vUnlockView();
+    vRender();
+  }
+  function vUnlockView(err) {
+    vModal(`<h3>Unlock Seal Vault</h3>
+      <p class="muted small">Sign one message with your holder wallet <span class="mono">${escH(holder.slice(0, 6) + '…' + holder.slice(-4))}</span>. The signature makes your vault key here, in this browser. It is not a transaction and costs nothing.</p>
+      <p class="small muted" style="margin:8px 0 0">Use the same wallet each time. The key is kept only while this tab is open.</p>
+      <div class="small" id="vE" style="color:#ff8a8a;min-height:1em;margin-top:10px"></div>
+      <div class="agbar"><button class="btn pri sm" id="vU" type="button">Sign and unlock</button></div>`);
+    if (err) vq('vE').textContent = err;
+    vq('vU').onclick = async () => {
+      const eth = window.ethereum; vq('vE').textContent = '';
+      if (!eth) { vq('vE').textContent = 'No wallet found in this browser.'; return; }
+      vq('vU').disabled = true;
+      try {
+        const accts = (await eth.request({ method: 'eth_requestAccounts' })).map(a => a.toLowerCase());
+        if (accts[0] !== holder) throw new Error('Switch your wallet to ' + holder.slice(0, 6) + '…' + holder.slice(-4) + ' (the wallet you checked), then try again.');
+        const sig = await eth.request({ method: 'personal_sign', params: [toHex(vMsg(holder)), accts[0]] });
+        const key = await vDerive(sig, holder);
+        const j = await vApi('/vault');
+        const items = []; let failed = 0;
+        for (const it of j.items) { try { const o = await vOpen(it.id, it.blob, key, holder); items.push({ id: it.id, t: String(o.t || 'Untitled'), b: String(o.b || ''), at: it.updated }); } catch { failed++; } }
+        if (j.items.length && !items.length) throw new Error('This signature did not open your notes. Use the same wallet app you saved them with. Some wallets sign differently each time.');
+        // First time: make sure this wallet signs the same way every time, or the notes could never be opened again.
+        if (!j.items.length && ls.get('sm_vok_' + holder) !== '1') {
+          vq('vE').style.color = 'var(--mint)'; vq('vE').textContent = 'First time: sign once more, so we can check your wallet gives the same key every time.';
+          const sig2 = await eth.request({ method: 'personal_sign', params: [toHex(vMsg(holder)), accts[0]] });
+          if (sig2.toLowerCase() !== sig.toLowerCase()) throw new Error('Your wallet gave a different signature the second time, so the vault could not be reopened later. Try another wallet app (for example MetaMask or OKX Wallet).');
+          ls.set('sm_vok_' + holder, '1');
+        }
+        vKey = key; vAddr = holder; vItems = items; vMeta = { limit: j.limit, used: j.used };
+        vSide(); vRender(failed ? failed + (failed === 1 ? ' note' : ' notes') + ' could not be opened and are hidden.' : '');
+      } catch (e) {
+        const box = vq('vE'); if (box) { box.style.color = '#ff8a8a'; box.textContent = e?.code === 4001 ? 'You cancelled in the wallet.' : String(e?.message || 'Something went wrong.').slice(0, 240); }
+      } finally { const b = vq('vU'); if (b) b.disabled = false; }
+    };
+  }
+  function vRender(note) {
+    const q = (vMd && vq('vF')) ? vq('vF').value : '';
+    vModal(`<h3>Seal Vault</h3>
+      <p class="muted small">Only you can open these notes. Tick a note to use it in your chat. It is sent sealed to the verified enclave with your next messages.</p>
+      <div class="vtop"><input id="vF" placeholder="Search your notes" autocomplete="off"><button class="btn pri sm" id="vN" type="button">+ New note</button></div>
+      <div class="vmeta" id="vM"></div>
+      <div class="vlist" id="vL"></div>
+      <div class="agbar"><span class="sp"></span><button class="btn ghost sm" id="vX" type="button">Lock vault</button></div>`);
+    vq('vF').value = q;
+    const draw = () => {
+      const f = vq('vF').value.trim().toLowerCase();
+      const list = vItems.filter(n => !f || n.t.toLowerCase().includes(f) || n.b.toLowerCase().includes(f));
+      vq('vM').textContent = vItems.length + ' / ' + vMeta.limit + ' notes · ' + vUse.size + ' in use' + (note ? ' · ' + note : '');
+      vq('vL').innerHTML = list.length ? list.map(n => `<div class="vnote"><input type="checkbox" data-u="${escH(n.id)}" ${vUse.has(n.id) ? 'checked' : ''} aria-label="Use in chat"><div class="min"><b>${escH(n.t)}</b><small>${escH(n.b.slice(0, 80).replace(/\s+/g, ' '))}${n.b.length > 80 ? '…' : ''} · ${fmtAt(n.at)}</small></div><button type="button" class="ed" data-o="${escH(n.id)}">open</button></div>`).join('')
+        : `<p class="muted small" style="margin:6px 0">${vItems.length ? 'No note matches.' : 'No notes yet. Click "+ New note" to write your first one.'}</p>`;
+    };
+    draw();
+    vq('vF').oninput = draw;
+    vq('vL').onclick = e => {
+      const o = e.target.closest('[data-o]'); if (o) { vEdit(vItems.find(n => n.id === o.dataset.o)); return; }
+      const u = e.target.closest('[data-u]'); if (u) { u.checked ? vUse.add(u.dataset.u) : vUse.delete(u.dataset.u); vChip(); draw(); }
+    };
+    vq('vN').onclick = () => { if (vItems.length >= vMeta.limit) { SM.toast('Your vault is full for your tier.'); return; } vEdit(null); };
+    vq('vX').onclick = () => { vLock(); vMd.classList.remove('open'); SM.toast('Seal Vault locked'); };
+  }
+  function vEdit(n) {
+    vModal(`<h3>${n ? 'Edit note' : 'New note'}</h3>
+      <div class="agf"><label>Title<input id="vT" maxlength="80" autocomplete="off" placeholder="e.g. My project facts"></label>
+      <label>Note<textarea id="vB" maxlength="${VAULT_BODY_MAX}" style="min-height:200px" placeholder="Write anything you want SealMind to remember for you."></textarea></label></div>
+      <div class="small muted" id="vC" style="margin-top:6px"></div>
+      <div class="small" id="vE" style="color:#ff8a8a;min-height:1em;margin-top:6px"></div>
+      <div class="agbar"><button class="btn pri sm" id="vS" type="button">Encrypt and save</button><button class="btn ghost sm" id="vBk" type="button">Back</button>${n ? '<span class="sp"></span><button class="btn ghost sm" id="vD" type="button">Delete</button>' : ''}</div>`);
+    vq('vT').value = n ? n.t : ''; vq('vB').value = n ? n.b : '';
+    const cnt = () => { vq('vC').textContent = vq('vB').value.length.toLocaleString('en-US') + ' / ' + VAULT_BODY_MAX.toLocaleString('en-US') + ' characters'; };
+    cnt(); vq('vB').oninput = cnt;
+    vq('vBk').onclick = () => vRender();
+    vq('vS').onclick = async () => {
+      const t = vq('vT').value.trim().slice(0, 80) || 'Untitled', b = vq('vB').value.slice(0, VAULT_BODY_MAX);
+      if (!b.trim()) { vq('vE').textContent = 'Write something first.'; return; }
+      vq('vS').disabled = true; vq('vE').textContent = '';
+      try {
+        const id = n ? n.id : 'n_' + b64u(crypto.getRandomValues(new Uint8Array(12)));
+        const blob = await vSeal(id, { t, b });
+        if (blob.length > (H.holder?.vault?.itemBytes || 65536)) throw new Error('This note is too long after encryption. Make it shorter.');
+        const j = await vApi('/vault/' + id, { method: 'PUT', body: JSON.stringify({ blob }) });
+        const item = { id, t, b, at: j.updated };
+        vItems = [item, ...vItems.filter(x => x.id !== id)]; vMeta = { limit: j.limit, used: j.used };
+        vSide(); vChip(); vRender(); SM.toast('Note encrypted and saved');
+      } catch (e) { const x = vq('vE'); if (x) x.textContent = String(e?.message || 'Could not save.').slice(0, 240); const s = vq('vS'); if (s) s.disabled = false; }
+    };
+    if (n) vq('vD').onclick = async () => {
+      if (vq('vD').dataset.sure !== '1') { vq('vD').dataset.sure = '1'; vq('vD').textContent = 'Click again to delete'; return; }
+      try {
+        const j = await vApi('/vault/' + n.id, { method: 'DELETE' });
+        vItems = vItems.filter(x => x.id !== n.id); vUse.delete(n.id); vMeta = { limit: j.limit, used: j.used };
+        vSide(); vChip(); vRender(); SM.toast('Note deleted');
+      } catch (e) { vq('vE').textContent = String(e?.message || 'Could not delete.').slice(0, 240); }
+    };
+  }
+  $('vaultB').onclick = vaultOpen;
 
   renderModels(); renderQuota();
   // Relay settings: open/closed, captcha site key, payments (USDC on Arbitrum), daily free count.
