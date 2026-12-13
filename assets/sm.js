@@ -7,6 +7,7 @@ const SM = (() => {
     ['proof.html', 'Proof'],
     ['developers.html', 'Developers'],
     ['pricing.html', 'Pricing'],
+    ['holders.html', 'Holders'],
     ['safety.html', 'Safety'],
   ];
   const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
