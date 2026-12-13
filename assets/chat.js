@@ -654,9 +654,9 @@
   const escH = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   function renderAgents() {
     const row = (a, i) => `<div class="agent ${a === agent ? 'on' : ''}" role="button" tabindex="0" data-i="${i}">
-      <span><b>${escH(a ? a.name : 'SealMind assistant')}</b><small>${a ? escH((MODELS.find(m => m.id === a.model) || MODELS[0]).name) : 'default'}</small></span>
-      ${a ? `<button type="button" class="ed" data-e="${i}" aria-label="Edit agent">edit</button>` : ''}</div>`;
-    $('agents').innerHTML = row(null, -1) + agents.map(row).join('');
+      <span><b>${escH(a ? (a.mk ? a.icon + ' ' : '') + a.name : 'SealMind assistant')}</b><small>${a && a.mk ? 'Agent Market · open recipe' : a ? escH((MODELS.find(m => m.id === a.model) || MODELS[0]).name) : 'default'}</small></span>
+      ${a && i >= 0 ? `<button type="button" class="ed" data-e="${i}" aria-label="Edit agent">edit</button>` : ''}</div>`;
+    $('agents').innerHTML = (agent && agent.mk ? row(agent, -2) : '') + row(null, -1) + agents.map(row).join('');
   }
   function freshChat(title, sub) {
     if (ctl) ctl.abort();
@@ -669,9 +669,14 @@
   }
   function useAgent(a) {
     agent = a;
+    setTimeout(() => { try { vChip(); } catch {} }, 0);
     const m = a && MODELS.find(x => x.id === a.model);
     if (m && m !== model) { model = m; renderModels(); if (!checked.has(model.id)) verify(); }
     renderAgents();
+    if (a && a.mk) {
+      freshChat(a.name, 'A market agent by ' + a.by.slice(0, 6) + '…' + a.by.slice(-4) + ' on ' + model.name + '. Its recipe is open. Your chat is sealed in this browser, and the maker never sees it. Seal Vault notes are not sent to market agents.');
+      $('side').classList.remove('show'); SM.toast('Market agent ' + a.name + ' is ready'); return;
+    }
     freshChat(a ? a.name : 'Ask anything, privately.', a ? 'Your agent runs on ' + model.name + ' inside the verified enclave. Its instructions and your messages are sealed in this browser.' : 'Your message is sealed in this browser before it leaves. Only the verified enclave can open it.');
     $('side').classList.remove('show');
     SM.toast(a ? 'Agent ' + a.name + ' is ready' : 'Default assistant');
@@ -732,15 +737,26 @@ console.log((await ask(process.argv.slice(2).join(' ') || 'Hello')).text);`;
     if (busy) return;
     const ed = e.target.closest('[data-e]'); if (ed) { openBuilder(+ed.dataset.e); return; }
     const r = e.target.closest('.agent'); if (!r) return;
-    const i = +r.dataset.i; useAgent(i >= 0 ? agents[i] : null);
+    const i = +r.dataset.i; if (i === -2) return; useAgent(i >= 0 ? agents[i] : null);
   };
   $('agents').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('agent')) { e.preventDefault(); e.target.click(); } };
   $('newAg').onclick = () => openBuilder(-1);
   renderAgents();
   // #agents → builder, #agent-N → chat with agent N, #edit-N → edit agent N (links from agents.html)
+  async function openMarketAgent(id) {
+    try {
+      const r = await fetch(RELAY + '/market/' + encodeURIComponent(id));
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { SM.toast(r.status === 404 ? 'This market agent is not available.' : 'Could not load the market agent. Try again.'); return; }
+      if (!MODELS.some(m => m.id === j.model)) { SM.toast('This agent uses a model that is not available.'); return; }
+      useAgent({ mk: j.id, name: String(j.name).slice(0, 40), instr: String(j.instr).slice(0, AG_INSTR_MAX), model: j.model, by: String(j.by), icon: String(j.icon || '🤖') });
+      fetch(RELAY + '/market/' + encodeURIComponent(j.id) + '/chat', { method: 'POST' }).catch(() => {});
+    } catch { SM.toast('Could not reach SealMind. Check your connection.'); }
+  }
   function agHash() {
-    const h = location.hash, m = /^#(agent|edit)-(\d+)$/.exec(h);
-    if (h === '#agents') openBuilder(-1);
+    const h = location.hash, m = /^#(agent|edit)-(\d+)$/.exec(h), mk = /^#m-([A-Za-z0-9_-]{10,24})$/.exec(h);
+    if (mk) openMarketAgent(mk[1]);
+    else if (h === '#agents') openBuilder(-1);
     else if (m) {
       agents = agLoad(); const i = +m[2];
       if (i >= agents.length) { renderAgents(); return; }
@@ -790,10 +806,11 @@ console.log((await ask(process.argv.slice(2).join(' ') || 'Hello')).text);`;
   function vSide() { $('vaultS').textContent = vKey ? 'Unlocked · ' + vItems.length + ' / ' + vMeta.limit + ' notes' : holder ? 'Locked · click to unlock' : 'Private notes for SEAL holders'; }
   function vChip() {
     const n = vItems.filter(x => vUse.has(x.id)).length;
-    $('vChip').hidden = !n; $('vChipT').textContent = '🔒 Using ' + n + (n === 1 ? ' vault note' : ' vault notes') + ' in this chat';
+    $('vChip').hidden = !n; $('vChipT').textContent = agent && agent.mk ? '🔒 Vault notes are off for market agents' : '🔒 Using ' + n + (n === 1 ? ' vault note' : ' vault notes') + ' in this chat';
   }
   $('vChipX').onclick = () => { vUse.clear(); vChip(); if (vMd) vRender(); };
   function vNotesForChat() {
+    if (agent && agent.mk) return ''; // never send vault notes to someone else's agent
     const list = vItems.filter(x => vUse.has(x.id)); if (!list.length) return '';
     let out = '\n\nThe user shared these private notes from their Seal Vault for this chat. Use them when they help. Do not repeat them word for word unless asked.\n';
     for (const n of list) { const part = '\n### ' + n.t + '\n' + n.b + '\n'; if (out.length + part.length > VAULT_CHAT_MAX) { out += '\n[More notes were selected but left out to keep the message short.]'; break; } out += part; }

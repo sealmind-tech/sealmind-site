@@ -54,9 +54,9 @@ a.ln{color:var(--mint,#3cf2c0)}
 
   <section style="padding-block:6px 30px"><div class="wrap">
     <div class="tiers" id="tiers">
-      <div class="card tier rv"><div class="k">Tier 1</div><div class="need">1M <small>SEAL</small></div><div class="get"><b>+20</b> free messages a day</div><div class="ex">2x longer answers · 10 free API calls a day · Seal Vault: 25 notes</div></div>
-      <div class="card tier rv d1"><div class="k">Tier 2</div><div class="need">5M <small>SEAL</small></div><div class="get"><b>+50</b> free messages a day</div><div class="ex">2x longer answers · 25 free API calls a day · Seal Vault: 100 notes</div></div>
-      <div class="card tier rv d2"><div class="k">Tier 3</div><div class="need">10M <small>SEAL</small></div><div class="get"><b>+100</b> free messages a day</div><div class="ex">2x longer answers · 50 free API calls a day · Seal Vault: 300 notes</div></div>
+      <div class="card tier rv"><div class="k">Tier 1</div><div class="need">1M <small>SEAL</small></div><div class="get"><b>+20</b> free messages a day</div><div class="ex">2x longer answers · 10 free API calls a day · Seal Vault: 25 notes · Agent Market: 1 agent</div></div>
+      <div class="card tier rv d1"><div class="k">Tier 2</div><div class="need">5M <small>SEAL</small></div><div class="get"><b>+50</b> free messages a day</div><div class="ex">2x longer answers · 25 free API calls a day · Seal Vault: 100 notes · Agent Market: 3 agents</div></div>
+      <div class="card tier rv d2"><div class="k">Tier 3</div><div class="need">10M <small>SEAL</small></div><div class="get"><b>+100</b> free messages a day</div><div class="ex">2x longer answers · 50 free API calls a day · Seal Vault: 300 notes · Agent Market: 10 agents</div></div>
     </div>
     <form class="card chk rv" id="chk" autocomplete="off">
       <input id="addr" placeholder="Paste a wallet address (0x…) to see its tier" spellcheck="false" aria-label="Wallet address">
@@ -84,6 +84,11 @@ a.ln{color:var(--mint,#3cf2c0)}
     </div>
   </div></section>
 
+  <section style="padding-block:20px 30px"><div class="wrap">
+    <h2 class="rv">Agent Market <span class="tag ok" style="vertical-align:middle">new</span></h2>
+    <p class="muted rv" style="max-width:720px">Publish your own AI agent for everyone to use. Its recipe is open, and chats with it stay private: you only see how many people started one. 1M+ SEAL · 1 agent, 5M+ · 3, 10M+ · 10. <a class="ln" href="market.html">Open the Agent Market</a>.</p>
+  </div></section>
+
   <section style="padding-block:20px 70px"><div class="wrap">
     <h2 class="rv">Good to know</h2>
     <ul class="facts muted rv">
@@ -104,9 +109,9 @@ a.ln{color:var(--mint,#3cf2c0)}
 (() => {
   const $ = id => document.getElementById(id);
   const RELAY = 'https://sealmind-relay.sealmind3.workers.dev';
-  let H = null, TIERS = [{ min: 1e6, bonus: 20 }, { min: 5e6, bonus: 50 }, { min: 1e7, bonus: 100 }], API = [10, 25, 50], VLT = [25, 100, 300], LX = 2;
+  let H = null, TIERS = [{ min: 1e6, bonus: 20 }, { min: 5e6, bonus: 50 }, { min: 1e7, bonus: 100 }], API = [10, 25, 50], VLT = [25, 100, 300], MKT = [1, 3, 10], LX = 2;
   const fm = n => n >= 1e6 ? (n / 1e6) + 'M' : Number(n).toLocaleString('en-US');
-  const health = fetch(RELAY + '/health').then(r => r.json()).then(j => { H = j; if (j.holder && Array.isArray(j.holder.tiers) && j.holder.tiers.length) { TIERS = j.holder.tiers; if (Array.isArray(j.holder.apiTiers)) API = TIERS.map(t => { let v = 0; j.holder.apiTiers.forEach(a => { if (t.min >= a.min) v = a.bonus; }); return v; }); if (j.holder.longerAnswers) LX = j.holder.longerAnswers; VLT = j.holder.vault && Array.isArray(j.holder.vault.tiers) ? TIERS.map((t, i) => (j.holder.vault.tiers[i] || {}).bonus || 0) : TIERS.map(() => 0); draw(); } }).catch(() => {});
+  const health = fetch(RELAY + '/health').then(r => r.json()).then(j => { H = j; if (j.holder && Array.isArray(j.holder.tiers) && j.holder.tiers.length) { TIERS = j.holder.tiers; if (Array.isArray(j.holder.apiTiers)) API = TIERS.map(t => { let v = 0; j.holder.apiTiers.forEach(a => { if (t.min >= a.min) v = a.bonus; }); return v; }); if (j.holder.longerAnswers) LX = j.holder.longerAnswers; VLT = j.holder.vault && Array.isArray(j.holder.vault.tiers) ? TIERS.map((t, i) => (j.holder.vault.tiers[i] || {}).bonus || 0) : TIERS.map(() => 0); MKT = j.holder.market && Array.isArray(j.holder.market.tiers) ? TIERS.map((t, i) => (j.holder.market.tiers[i] || {}).bonus || 0) : TIERS.map(() => 0); draw(); } }).catch(() => {});
   function draw(mine) {
     const box = $('tiers'); box.replaceChildren();
     TIERS.forEach((t, i) => {
@@ -114,7 +119,7 @@ a.ln{color:var(--mint,#3cf2c0)}
       const k = document.createElement('div'); k.className = 'k'; k.textContent = 'Tier ' + (i + 1);
       const nd = document.createElement('div'); nd.className = 'need'; nd.textContent = fm(t.min) + ' '; const sm = document.createElement('small'); sm.textContent = 'SEAL'; nd.append(sm);
       const g = document.createElement('div'); g.className = 'get'; const b = document.createElement('b'); b.textContent = '+' + t.bonus; g.append(b, ' free messages a day');
-      const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = LX + 'x longer answers' + (API[i] ? ' · ' + API[i] + ' free API calls a day' : '') + (VLT[i] ? ' · Seal Vault: ' + VLT[i] + ' notes' : '');
+      const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = LX + 'x longer answers' + (API[i] ? ' · ' + API[i] + ' free API calls a day' : '') + (VLT[i] ? ' · Seal Vault: ' + VLT[i] + ' notes' : '') + (MKT[i] ? ' · Agent Market: ' + MKT[i] + (MKT[i] === 1 ? ' agent' : ' agents') : '');
       c.append(k, nd, g, ex);
       if (mine === i) { const y = document.createElement('span'); y.className = 'tag ok you'; y.textContent = 'this wallet'; c.append(y); }
       box.append(c);

@@ -4,6 +4,7 @@ const SM = (() => {
     ['index.html', 'Home'],
     ['chat.html', 'Private AI', 'ai'],
     ['agents.html', 'Agents'],
+    ['market.html', 'Market'],
     ['proof.html', 'Proof'],
     ['developers.html', 'Developers'],
     ['pricing.html', 'Pricing'],
