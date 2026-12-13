@@ -565,3 +565,15 @@ footer .fcols{display:grid;gap:12px}
   .wallet{margin-left:0}
   .top .soc{margin-left:auto}.top .soc+.burger{margin-left:6px}
 }
+/* nav tidy (v1.3.1): keep every item on one line */
+.top .wrap{gap:14px}
+nav.menu{gap:2px;flex-wrap:nowrap}
+nav.menu a{white-space:nowrap;padding:8px 11px;font-size:14px}
+nav.menu a.ai{gap:6px}
+@media (max-width:1180px){
+  nav.menu{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:14px max(5vw,16px) 20px;background:rgba(5,7,12,.97);border-bottom:1px solid var(--line)}
+  nav.menu.open{display:flex}
+  nav.menu a{padding:12px 14px;font-size:16px}
+  .burger{display:flex}
+  .top .soc{margin-left:auto}.top .soc+.burger{margin-left:6px}
+}
