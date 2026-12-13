@@ -47,7 +47,7 @@
     return [...h.slice(0, 16)].map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  let token = null, tokenExp = 0, ai = null, holder = null;
+  let token = null, tokenExp = 0, ai = null, holder = null, holderBonus = 0;
   try { const t = JSON.parse(store.get('sm_tok') || 'null'); if (t && t.exp > Date.now() + 60e3) { token = t.token; tokenExp = t.exp; } } catch {}
   function client() {
     if (!ai) ai = window.SMNear.create({ relay: RELAY, token: token || 'none' });
@@ -74,8 +74,9 @@
     $('hold').hidden = !hd;
     if (hd) {
       $('holdB').style.display = holder ? 'none' : '';
-      $('holdT').textContent = holder ? 'SEAL holder ' + holder.slice(0, 6) + '…' + holder.slice(-4) + ': +' + hd.bonus + ' free messages today.'
-        : 'Hold ' + hd.min.toLocaleString('en-US') + '+ SEAL? Get +' + hd.bonus + ' free messages a day. You only sign a message, no transaction.';
+      const tiers = hd.tiers || [{ min: hd.min, bonus: hd.bonus }], fm = n => n >= 1e6 ? n / 1e6 + 'M' : n.toLocaleString('en-US');
+      $('holdT').textContent = holder ? 'SEAL holder ' + holder.slice(0, 6) + '…' + holder.slice(-4) + ': +' + (holderBonus || hd.bonus) + ' free messages today.'
+        : 'Hold SEAL, get more free messages a day: ' + tiers.map(t => fm(t.min) + '+ → +' + t.bonus).join(', ') + '. You only sign a message, no transaction.';
     }
   }
   async function refresh() {
@@ -85,7 +86,7 @@
       if (!r.ok) return;
       const j = await r.json();
       if (j.freeDaily > 0) max = j.freeDaily;
-      holder = j.holder || null;
+      holder = j.holder || null; holderBonus = j.holderBonus || 0;
       free = j.freeLeft; credits = j.credits; renderQuota();
       return j;
     } catch {}
@@ -451,11 +452,11 @@
           : 'Could not check right now (' + (j.error || r.status) + ').');
         return;
       }
-      token = j.token; tokenExp = Date.now() + j.ttl * 1000; holder = j.holder; ai = null;
+      token = j.token; tokenExp = Date.now() + j.ttl * 1000; holder = j.holder; holderBonus = j.bonus || 0; ai = null;
       store.set('sm_tok', JSON.stringify({ token, exp: tokenExp }));
       if (j.freeDaily > 0) max = j.freeDaily;
       if (j.freeLeft != null) free = j.freeLeft;
-      renderQuota(); SM.toast('Holder check passed: +' + j.bonus + ' free messages today');
+      renderQuota(); SM.toast('Holder check passed: +' + j.bonus + ' free messages today' + (j.next ? '. Hold ' + Number(j.next.min).toLocaleString('en-US') + ' SEAL for +' + j.next.bonus + '.' : '.'));
     } catch (e) {
       SM.toast(e?.code === 4001 ? 'You cancelled in the wallet.' : String(e?.message || 'Something went wrong.').slice(0, 120));
     } finally { $('holdB').disabled = false; }
