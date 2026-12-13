@@ -75,8 +75,8 @@
     if (hd) {
       $('holdB').style.display = holder ? 'none' : '';
       const tiers = hd.tiers || [{ min: hd.min, bonus: hd.bonus }], fm = n => n >= 1e6 ? n / 1e6 + 'M' : n.toLocaleString('en-US');
-      $('holdT').textContent = holder ? 'SEAL holder ' + holder.slice(0, 6) + '…' + holder.slice(-4) + ': +' + (holderBonus || hd.bonus) + ' free messages today.'
-        : 'Hold SEAL, get more free messages a day: ' + tiers.map(t => fm(t.min) + '+ → +' + t.bonus).join(', ') + '. You only sign a message, no transaction.';
+      $('holdT').textContent = holder ? 'SEAL holder ' + holder.slice(0, 6) + '…' + holder.slice(-4) + ': +' + (holderBonus || hd.bonus) + ' free messages today, ' + (hd.longerAnswers || 2) + 'x longer answers.'
+        : 'Hold SEAL, get more free messages a day: ' + tiers.map(t => fm(t.min) + '+ → +' + t.bonus).join(', ') + '. Plus longer answers and free API calls. You only sign a message, no transaction.';
     }
   }
   async function refresh() {
@@ -456,7 +456,7 @@
       store.set('sm_tok', JSON.stringify({ token, exp: tokenExp }));
       if (j.freeDaily > 0) max = j.freeDaily;
       if (j.freeLeft != null) free = j.freeLeft;
-      renderQuota(); SM.toast('Holder check passed: +' + j.bonus + ' free messages today' + (j.next ? '. Hold ' + Number(j.next.min).toLocaleString('en-US') + ' SEAL for +' + j.next.bonus + '.' : '.'));
+      renderQuota(); SM.toast('Holder check passed: +' + j.bonus + ' free messages today, ' + (j.longerAnswers || 2) + 'x longer answers' + (j.apiFree ? ', ' + j.apiFree.daily + ' free API calls a day on your API key' : '') + (j.next ? '. Hold ' + Number(j.next.min).toLocaleString('en-US') + ' SEAL for +' + j.next.bonus + '.' : '.'));
     } catch (e) {
       SM.toast(e?.code === 4001 ? 'You cancelled in the wallet.' : String(e?.message || 'Something went wrong.').slice(0, 120));
     } finally { $('holdB').disabled = false; }

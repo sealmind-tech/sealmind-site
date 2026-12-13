@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/sm.css?v=l11">
+<link rel="stylesheet" href="assets/sm.css?v=l12">
 <style>
 .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px}
 .tier{padding:28px 26px;min-width:0;position:relative}
@@ -28,6 +28,7 @@
 .tier .need small{font-size:.45em;color:var(--muted,#97a3ba);font-weight:700;letter-spacing:0}
 .tier .get{font-size:20px;margin-top:10px}
 .tier .get b{color:var(--mint,#3cf2c0);font-family:Syne,sans-serif;font-size:34px;font-weight:800}
+.tier .ex{font-size:14.5px;color:var(--muted,#97a3ba);margin-top:12px;padding-top:12px;border-top:1px solid var(--line,rgba(255,255,255,.1))}
 .tier.me{border-color:rgba(60,242,192,.6);box-shadow:0 0 0 1px rgba(60,242,192,.35),0 20px 60px rgba(60,242,192,.08)}
 .tier .you{position:absolute;top:18px;right:18px}
 .chk{padding:26px;margin-top:22px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
@@ -48,14 +49,14 @@ a.ln{color:var(--mint,#3cf2c0)}
   <section class="phead"><div class="wrap">
     <span class="eyebrow rv">SEAL holders · live</span>
     <h1 class="rv d1">Hold SEAL.<br><span class="grad">Get more free messages.</span></h1>
-    <p class="lead rv d2">Every day, SEAL holders get extra free messages in Private AI. The more SEAL your wallet holds on Robinhood Chain, the higher your tier. You only sign a short message to prove the wallet is yours: no transaction, no fee.</p>
+    <p class="lead rv d2">Every day, SEAL holders get extra free messages in Private AI, answers up to 2x longer, and free API calls. The more SEAL your wallet holds on Robinhood Chain, the higher your tier. You only sign a short message to prove the wallet is yours: no transaction, no fee.</p>
   </div></section>
 
   <section style="padding-block:6px 30px"><div class="wrap">
     <div class="tiers" id="tiers">
-      <div class="card tier rv"><div class="k">Tier 1</div><div class="need">1M <small>SEAL</small></div><div class="get"><b>+20</b> free messages a day</div></div>
-      <div class="card tier rv d1"><div class="k">Tier 2</div><div class="need">5M <small>SEAL</small></div><div class="get"><b>+50</b> free messages a day</div></div>
-      <div class="card tier rv d2"><div class="k">Tier 3</div><div class="need">10M <small>SEAL</small></div><div class="get"><b>+100</b> free messages a day</div></div>
+      <div class="card tier rv"><div class="k">Tier 1</div><div class="need">1M <small>SEAL</small></div><div class="get"><b>+20</b> free messages a day</div><div class="ex">2x longer answers · 10 free API calls a day</div></div>
+      <div class="card tier rv d1"><div class="k">Tier 2</div><div class="need">5M <small>SEAL</small></div><div class="get"><b>+50</b> free messages a day</div><div class="ex">2x longer answers · 25 free API calls a day</div></div>
+      <div class="card tier rv d2"><div class="k">Tier 3</div><div class="need">10M <small>SEAL</small></div><div class="get"><b>+100</b> free messages a day</div><div class="ex">2x longer answers · 50 free API calls a day</div></div>
     </div>
     <form class="card chk rv" id="chk" autocomplete="off">
       <input id="addr" placeholder="Paste a wallet address (0x…) to see its tier" spellcheck="false" aria-label="Wallet address">
@@ -69,7 +70,7 @@ a.ln{color:var(--mint,#3cf2c0)}
     <div class="how" style="margin-top:14px">
       <div class="card rv"><div class="n">1</div><h3>Open Private AI</h3><p class="muted">Go to <a class="ln" href="chat.html">Private AI</a>. In the left panel, under "Free today", find <b>Check my SEAL wallet</b>.</p></div>
       <div class="card rv d1"><div class="n">2</div><h3>Sign one message</h3><p class="muted">Your wallet asks you to sign a short text. It proves you own the wallet. It is not a transaction and costs nothing.</p></div>
-      <div class="card rv d2"><div class="n">3</div><h3>Chat</h3><p class="muted">Your extra free messages are added for today. Do it again each day (UTC) to keep the bonus.</p></div>
+      <div class="card rv d2"><div class="n">3</div><h3>Chat</h3><p class="muted">Your extra free messages and longer answers are on for today. Do it again each day (UTC) to keep the bonus.</p></div>
     </div>
   </div></section>
 
@@ -78,6 +79,7 @@ a.ln{color:var(--mint,#3cf2c0)}
     <ul class="facts muted rv">
       <li>The highest tier your wallet reaches counts. Your balance is read when you sign.</li>
       <li>The bonus counts per wallet per day, and comes after the normal free messages.</li>
+      <li><b>Free API calls:</b> do the check in Private AI while your credit key is on. The wallet is linked to that key (and its API key, smk_…) for 30 days. Its SEAL balance is read again each day, and the free calls count per wallet per day, before your credits.</li>
       <li>It comes from the same shared daily free budget. On a very busy day, free messages can run out for everyone; paid credits keep working.</li>
       <li>Only the official SEAL counts: <span class="mono" style="word-break:break-all">0xac540d72831b579aD6f09E4AE84aEeF8d14188B9</span> on Robinhood Chain. Other tokens use the same ticker.</li>
       <li>You can also pay for credits with SEAL; SEAL paid is burned. See <a class="ln" href="burned.html">SEAL burned</a> and the <a class="ln" href="roadmap.html">Roadmap</a>.</li>
@@ -85,15 +87,15 @@ a.ln{color:var(--mint,#3cf2c0)}
   </div></section>
 </main>
 
-<script src="assets/sm.js?v=l11"></script>
-<script src="assets/bg.js?v=l11"></script>
+<script src="assets/sm.js?v=l12"></script>
+<script src="assets/bg.js?v=l12"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   const RELAY = 'https://sealmind-relay.sealmind3.workers.dev';
-  let H = null, TIERS = [{ min: 1e6, bonus: 20 }, { min: 5e6, bonus: 50 }, { min: 1e7, bonus: 100 }];
+  let H = null, TIERS = [{ min: 1e6, bonus: 20 }, { min: 5e6, bonus: 50 }, { min: 1e7, bonus: 100 }], API = [10, 25, 50], LX = 2;
   const fm = n => n >= 1e6 ? (n / 1e6) + 'M' : Number(n).toLocaleString('en-US');
-  const health = fetch(RELAY + '/health').then(r => r.json()).then(j => { H = j; if (j.holder && Array.isArray(j.holder.tiers) && j.holder.tiers.length) { TIERS = j.holder.tiers; draw(); } }).catch(() => {});
+  const health = fetch(RELAY + '/health').then(r => r.json()).then(j => { H = j; if (j.holder && Array.isArray(j.holder.tiers) && j.holder.tiers.length) { TIERS = j.holder.tiers; if (Array.isArray(j.holder.apiTiers)) API = TIERS.map(t => { let v = 0; j.holder.apiTiers.forEach(a => { if (t.min >= a.min) v = a.bonus; }); return v; }); if (j.holder.longerAnswers) LX = j.holder.longerAnswers; draw(); } }).catch(() => {});
   function draw(mine) {
     const box = $('tiers'); box.replaceChildren();
     TIERS.forEach((t, i) => {
@@ -101,7 +103,8 @@ a.ln{color:var(--mint,#3cf2c0)}
       const k = document.createElement('div'); k.className = 'k'; k.textContent = 'Tier ' + (i + 1);
       const nd = document.createElement('div'); nd.className = 'need'; nd.textContent = fm(t.min) + ' '; const sm = document.createElement('small'); sm.textContent = 'SEAL'; nd.append(sm);
       const g = document.createElement('div'); g.className = 'get'; const b = document.createElement('b'); b.textContent = '+' + t.bonus; g.append(b, ' free messages a day');
-      c.append(k, nd, g);
+      const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = LX + 'x longer answers' + (API[i] ? ' · ' + API[i] + ' free API calls a day' : '');
+      c.append(k, nd, g, ex);
       if (mine === i) { const y = document.createElement('span'); y.className = 'tag ok you'; y.textContent = 'this wallet'; c.append(y); }
       box.append(c);
     });

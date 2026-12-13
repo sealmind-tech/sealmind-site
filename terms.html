@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/sm.css?v=l11">
+<link rel="stylesheet" href="assets/sm.css?v=l12">
 <style>
 .legal{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;align-items:start}
 .toc{position:sticky;top:96px;display:grid;gap:4px;font-size:14px}
@@ -112,8 +112,8 @@
           <li>You get free messages every day. The number left is shown in the chat. Free messages also stop for everyone when the shared daily free budget is used up.</li>
           <li>For more, you can add prepaid credits in US dollars. Credits are used only after your free messages for the day.</li>
           <li>You pay with ETH or USDC from your own wallet on the networks listed on the Pricing page, from $1 to $200 per top-up. ETH is counted at the Chainlink ETH / USD price when the transfer arrives on chain.</li>
-          <li>You can also pay with SEAL on Robinhood Chain, from $1 to $50 per payment. SEAL you pay is sent to the burn address and destroyed. It is counted at 80% of the lower of its current and last-hour launch-curve price, times the Chainlink ETH / USD price. SEAL payments have a daily limit and may be paused at any time, for example if the price can't be read. Credits bought with SEAL can't be refunded.</li>
-          <li>SEAL holders with at least the amount shown in the chat can get extra free messages a day by signing a message with their wallet. This proves wallet ownership only. It is not a transaction. The bonus, the minimum and the daily budget may change or stop at any time.</li>
+          <li>You can also pay with SEAL on Robinhood Chain, from $1 to $50 per payment. SEAL you pay is sent to the burn address and destroyed. It is counted at its full value, using the lower of its current and last-hour launch-curve price, times the Chainlink ETH / USD price. SEAL payments have a daily limit and may be paused at any time, for example if the price can't be read. Credits bought with SEAL can't be refunded.</li>
+          <li>SEAL holders with at least the amount shown in the chat can get extra free messages a day, longer answers, and (with a credit key) free API calls a day, by signing a message with their wallet. This proves wallet ownership only. It is not a transaction. The bonus, the minimum and the daily budget may change or stop at any time.</li>
           <li>Every top-up is checked and simulated first, then signed by you in your own wallet. It is one plain transfer of the exact amount. We never ask for token approvals.</li>
           <li>Credits are added after the transfer is confirmed on chain and checked by our relay. A transfer sent another way (wrong network, other token, missing account id) can't be added automatically. Write to us with the transaction hash.</li>
           <li>Usage is taken from your credits per token at the prices on the Pricing page at the time of use. Because messages are sealed, token counts are estimated from the size of the sealed traffic.</li>
@@ -219,8 +219,8 @@
     </div>
   </div></section>
 </main>
-<script src="assets/sm.js?v=l11"></script>
-<script src="assets/bg.js?v=l11"></script>
+<script src="assets/sm.js?v=l12"></script>
+<script src="assets/bg.js?v=l12"></script>
 <script>
 (() => {
   const links = [...document.querySelectorAll('#toc a')];
