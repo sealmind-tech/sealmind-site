@@ -4,8 +4,10 @@
 // the enclave's signature over the exact request and response bytes. The relay only sees ciphertext.
 import { InferenceClient } from '@nearai/inference-sdk';
 import http from 'node:http';
+import { createHash } from 'node:crypto';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
+const SEAL_CHAIN = 4663; // Robinhood Chain
 export const DEFAULT_RELAY = 'https://sealmind-relay.sealmind3.workers.dev';
 export const DEFAULT_MODEL = 'z-ai/glm-5.3-flash';
 
@@ -14,6 +16,19 @@ function keyFrom(apiKey, need = true) {
   if (!need && !k) return 'smk_none';
   if (!/^smk_[A-Za-z0-9_-]{43}$/.test(k)) throw new Error('SealMind API key missing or malformed. Set SEALMIND_API_KEY=smk_… (from the chat: Credit key → API key).');
   return k;
+}
+
+
+const word = a => a.toLowerCase().replace(/^0x/, '').padStart(64, '0');
+const isAddr = a => /^0x[0-9a-fA-F]{40}$/.test(a || '');
+/** Account id the relay credits: first 16 bytes of sha256("sealmind-acct:" + credit key). */
+export function accountId(apiKey) { return createHash('sha256').update('sealmind-acct:' + apiKey.replace(/^smk_/, '')).digest('hex').slice(0, 32); }
+async function rpc(url, method, params) {
+  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+  const j = await r.json().catch(() => ({}));
+  if (j.error) { const e = new Error(j.error.message || 'RPC error'); e.rpc = j.error; throw e; }
+  if (!r.ok || !('result' in j)) throw new Error('Robinhood Chain RPC did not answer (HTTP ' + r.status + ')');
+  return j.result;
 }
 
 export function createClient({ apiKey, relay = process.env.SEALMIND_RELAY || DEFAULT_RELAY, verifyEach = true, requireKey = true } = {}) {
@@ -72,6 +87,44 @@ export function createClient({ apiKey, relay = process.env.SEALMIND_RELAY || DEF
       let verified = null;
       if (verify && id) { try { verified = (await inner.verifyResponse(id)).signatureKind; } catch (e) { verified = 'failed: ' + (e.code || e.message); } }
       return { id, text, message, usage, finishReason, verified };
+    },
+    /**
+     * Prepares a SEAL top-up for API credits. Nothing is signed or sent here: you get the exact
+     * transaction to sign in your own wallet. The SEAL is sent to the burn address (it is burned).
+     * With `from`, it also checks your SEAL balance and simulates the transaction.
+     */
+    async sealTopup({ usd, from } = {}) {
+      usd = Number(usd);
+      if (!(usd > 0)) throw new Error('Give an amount in US dollars, e.g. 5');
+      if (from && !isAddr(from)) throw new Error('--from must be a wallet address (0x…)');
+      const h = await relayJson('/health');
+      const n = (h.payments?.networks || []).find(x => x.id === SEAL_CHAIN);
+      if (!n?.seal) throw new Error('Paying with SEAL is not on right now.');
+      const pr = await relayJson('/price?t=SEAL');
+      if (!(pr.sealUsd > 0 && pr.rate > 0)) throw new Error('Could not get the SEAL price right now. Try again later.');
+      if (usd < 1) throw new Error('The smallest SEAL top-up is $1.');
+      if (usd > pr.maxUsd) throw new Error('With SEAL you can add up to $' + pr.maxUsd + ' at a time.');
+      if (usd > pr.capLeftUsd) throw new Error('SEAL payments are full for today. Try again after 00:00 UTC.');
+      const seal = Math.ceil(usd / (pr.sealUsd * pr.rate) * 1.01); // 1% extra for small price moves
+      const units = BigInt(seal) * 10n ** 18n;
+      const data = '0xa9059cbb' + word(n.seal.to) + units.toString(16).padStart(64, '0') + accountId(key);
+      const tx = { chainId: SEAL_CHAIN, to: n.seal.token, value: '0x0', data };
+      const out = { usd, seal, sealWei: units.toString(), burnTo: n.seal.to, token: n.seal.token, network: n.name, rpc: n.rpc, explorer: n.explorer, tx, checked: false };
+      if (from) {
+        const bal = BigInt(await rpc(n.rpc, 'eth_call', [{ to: n.seal.token, data: '0x70a08231' + word(from) }, 'latest']));
+        if (bal < units) throw new Error(`This wallet has ${(bal / 10n ** 18n).toLocaleString('en-US')} SEAL. You need ${seal.toLocaleString('en-US')} SEAL.`);
+        await rpc(n.rpc, 'eth_call', [{ from, to: n.seal.token, data }, 'latest']);
+        const gas = await rpc(n.rpc, 'eth_estimateGas', [{ from, to: n.seal.token, data }]);
+        Object.assign(tx, { from, gas }); out.checked = true;
+      }
+      return out;
+    },
+    /** Adds credits for a payment you sent. Returns { status: 'added' | 'pending', usd, credits }. */
+    async claim(tx, chain = SEAL_CHAIN) {
+      if (!/^0x[0-9a-fA-F]{64}$/.test(tx || '')) throw new Error('Give the transaction hash (0x… 66 characters).');
+      const j = await relayJson('/credits/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tx: tx.toLowerCase(), chain: Number(chain) }) });
+      if (j.error) return { status: 'pending', reason: j.error };
+      return { status: 'added', usd: (j.added || 0) / 1e6, credits: (j.credits || 0) / 1e6 };
     },
   };
   return api;
@@ -145,6 +198,8 @@ const HELP = `SealMind ${VERSION}: private AI, sealed on your machine.
   node sealmind.mjs balance
   node sealmind.mjs verify [MODEL]
   node sealmind.mjs proxy [--port 8788]      OpenAI-compatible, on 127.0.0.1
+  node sealmind.mjs topup <usd> [--from 0xYOUR_WALLET]   SEAL top-up (burned); you sign it
+  node sealmind.mjs claim <tx hash>          add credits after your top-up
 
 Set SEALMIND_API_KEY=smk_… first (sealmind.tech/chat → Credit key → API key).
 `;
@@ -169,6 +224,26 @@ async function cli(argv) {
     const sm = createClient(); await sm.verify(DEFAULT_MODEL);
     await startProxy({ port });
     console.error(`[sealmind] proxy on http://127.0.0.1:${port}/v1  (api key: anything, it is ignored)`); return;
+  }
+  if (cmd === 'topup') {
+    const from = opt('from', undefined);
+    const t = await createClient().sealTopup({ usd: a[0], from });
+    console.log(`Top up $${t.usd} of credits with ${t.seal.toLocaleString('en-US')} SEAL (burned) on ${t.network}.`);
+    console.log(t.checked ? `Checked: wallet has enough SEAL and the transaction simulates OK.` : `Not checked (add --from 0xYOUR_WALLET to check balance and simulate).`);
+    console.log('\nSign and send this transaction in your own wallet (SealMind never sees your keys):');
+    console.log(JSON.stringify(t.tx, null, 2));
+    console.log(`\nToken: ${t.token}\nBurn address: ${t.burnTo}\nThen run: node sealmind.mjs claim <tx hash>`);
+    return;
+  }
+  if (cmd === 'claim') {
+    const sm = createClient();
+    for (let i = 0; i < 20; i++) {
+      const r = await sm.claim(a[0]);
+      if (r.status === 'added') { console.log(`Added $${r.usd.toFixed(2)}. Credits: $${r.credits.toFixed(4)}`); return; }
+      if (i === 0) console.error('[sealmind] waiting for the network to confirm…');
+      await new Promise(res => setTimeout(res, 6000));
+    }
+    throw new Error('Not confirmed yet. Run the same claim again in a minute.');
   }
   throw new Error('Unknown command. Run: node sealmind.mjs help');
 }

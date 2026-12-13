@@ -33,7 +33,7 @@
         <a class="btn ghost" href="sdk/sealmind.mjs" download>Download sealmind.mjs</a>
         <a class="btn ghost" href="#start">Get started</a>
       </div>
-      <p class="mono small muted rv d3" style="margin-top:12px;word-break:break-all">v0.1.0 · Node.js 22+ · sha256 <span id="sha">f80cfde747459f1c96c05b9da6be94774f22034cfc9f79719164d9412f5d3a58</span></p>
+      <p class="mono small muted rv d3" style="margin-top:12px;word-break:break-all">v0.2.0 · Node.js 22+ · sha256 <span id="sha">61345f76a22b587bed008ff85c2cf600bd6161aed4f4698b03593039f444c5b4</span></p>
     </div>
     <div class="code rv d2" id="c1">
       <div class="bar"><button class="on" data-t="js" type="button">Node</button><button data-t="py" type="button">Python agent</button><button data-t="cli" type="button">CLI</button><button class="cp" type="button">Copy</button></div>
@@ -52,7 +52,7 @@
   <section class="band" id="start" style="padding-top:0"><div class="wrap">
     <div class="sec-head"><div><span class="eyebrow rv">Get started</span><h2 class="rv d1" style="margin-top:16px">Four steps to a sealed call.</h2></div></div>
     <div class="steps" id="dsteps">
-      <div class="step rv"><div class="n">1</div><h3>Add credits</h3><p>In <a href="chat.html" style="color:var(--mint)">Private AI</a>: Add credits, with ETH or USDC from your wallet, or SEAL on Robinhood Chain (SEAL paid is burned).</p></div>
+      <div class="step rv"><div class="n">1</div><h3>Add credits</h3><p>In <a href="chat.html" style="color:var(--mint)">Private AI</a>: Add credits, with ETH or USDC from your wallet, or SEAL on Robinhood Chain (SEAL paid is burned). Or top up with SEAL from the terminal (see SEAL top-up below).</p></div>
       <div class="step rv d1"><div class="n">2</div><h3>Copy your API key</h3><p>Credit key → Copy API key. It starts with <span class="mono">smk_</span>.</p></div>
       <div class="step rv d2"><div class="n">3</div><h3>Download the SDK</h3><p>One file, <span class="mono">sealmind.mjs</span>. No install step.</p></div>
       <div class="step rv d3"><div class="n">4</div><h3>Ask</h3><p>The SDK checks the enclave, seals, sends, opens and checks the signature.</p></div>
@@ -79,6 +79,7 @@ node sealmind.mjs ask <span class="s">"Hello from my agent"</span></pre>
         <tbody>
           <tr><td>API keys (paid from credits)</td><td><span class="tag ok">live</span></td></tr>
           <tr><td>Pay for API credits with SEAL (burned)</td><td><span class="tag ok">live</span></td></tr>
+          <tr><td>SEAL top-up from the SDK / CLI</td><td><span class="tag ok">live</span></td></tr>
           <tr><td>Node.js SDK and CLI (one file)</td><td><span class="tag ok">live</span></td></tr>
           <tr><td>Local OpenAI-compatible proxy</td><td><span class="tag ok">live</span></td></tr>
           <tr><td>Relay (ciphertext only)</td><td><span class="tag ok">live</span></td></tr>
@@ -111,10 +112,25 @@ node sealmind.mjs ask <span class="s">"Hello from my agent"</span></pre>
         <tr><td class="mono">verifyAnswer(id)</td><td>Checks the enclave's signature over one answer.</td></tr>
         <tr><td class="mono">balance()</td><td>Credits left, in dollars.</td></tr>
         <tr><td class="mono">models()</td><td>Models and prices.</td></tr>
+        <tr><td class="mono">sealTopup({ usd, from })</td><td>Prepares a SEAL top-up ($1 to $50). Returns the exact transaction for you to sign in your own wallet. With <span class="mono">from</span>, it checks your SEAL balance and simulates first. It never signs or sends.</td></tr>
+        <tr><td class="mono">claim(tx)</td><td>Adds credits for a top-up you sent. Returns added or pending.</td></tr>
         <tr><td class="mono">startProxy({ port })</td><td>OpenAI-compatible endpoint on 127.0.0.1 for other tools and languages.</td></tr>
       </tbody></table></div>
   </div></section>
 
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <h2 class="rv">SEAL top-up from the terminal</h2>
+    <p class="muted rv" style="max-width:68ch">Add API credits with SEAL without opening the browser. The SDK never holds your keys: it prepares the transaction, you sign it in your own wallet, then you claim it. Every SEAL paid is burned (sent to 0x…dead) and shows on the <a href="burned.html" style="color:var(--mint)">SEAL burned</a> page.</p>
+    <div class="tbl-wrap rv" style="margin-top:14px"><table>
+      <thead><tr><th>STEP</th><th>WHAT TO DO</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">1. Prepare</td><td style="white-space:normal"><span class="mono">node sealmind.mjs topup 5 --from 0xYOUR_WALLET</span><br>Checks your SEAL balance, simulates, and prints the transaction (chain 4663, SEAL token, value 0).</td></tr>
+        <tr><td class="mono">2. Sign</td><td style="white-space:normal">Send that exact transaction from the same wallet, in your own wallet or tool.</td></tr>
+        <tr><td class="mono">3. Claim</td><td style="white-space:normal"><span class="mono">node sealmind.mjs claim 0xTX_HASH</span><br>Waits for the network and adds the credits.</td></tr>
+      </tbody></table></div>
+    <p class="small muted rv" style="margin-top:10px">$1 to $50 per top-up, with a daily limit for all SEAL payments. The price is checked on chain when you claim. The transaction carries your account id (from your API key), so the credits go to that key.</p>
+  </div></section>
   <section class="band" style="padding-top:0"><div class="wrap grid g2">
     <div class="card rv" style="padding:26px">
       <h3>Any language, through the local proxy</h3>
@@ -159,7 +175,9 @@ node sealmind.mjs ask <span class="s">"Plan my week"</span> --model Qwen/Qwen3.8
 node sealmind.mjs models
 node sealmind.mjs balance
 node sealmind.mjs verify z-ai/glm-5.3-flash
-node sealmind.mjs proxy --port 8788`
+node sealmind.mjs proxy --port 8788
+node sealmind.mjs topup <span class="n">5</span> --from 0xYOUR_WALLET   <span class="c"># prints the tx, you sign it</span>
+node sealmind.mjs claim 0xTX_HASH`
   };
   const pre = document.getElementById('c1pre'), bar = document.querySelector('#c1 .bar');
   let cur = 'js';
