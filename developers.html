@@ -33,7 +33,7 @@
         <a class="btn ghost" href="sdk/sealmind.mjs" download>Download sealmind.mjs</a>
         <a class="btn ghost" href="#start">Get started</a>
       </div>
-      <p class="mono small muted rv d3" style="margin-top:12px;word-break:break-all">v0.2.0 · Node.js 22+ · sha256 <span id="sha">61345f76a22b587bed008ff85c2cf600bd6161aed4f4698b03593039f444c5b4</span></p>
+      <p class="mono small muted rv d3" style="margin-top:12px;word-break:break-all">v0.2.0 · Node.js 22+ · sha256 <span id="sha">e291adbe89002b93a2975935639c60e530a515fc40cfed8a093de2c344fd2216</span></p>
     </div>
     <div class="code rv d2" id="c1">
       <div class="bar"><button class="on" data-t="js" type="button">Node</button><button data-t="py" type="button">Python agent</button><button data-t="cli" type="button">CLI</button><button class="cp" type="button">Copy</button></div>
@@ -126,7 +126,7 @@ node sealmind.mjs ask <span class="s">"Hello from my agent"</span></pre>
       <thead><tr><th>STEP</th><th>WHAT TO DO</th></tr></thead>
       <tbody>
         <tr><td class="mono">1. Prepare</td><td style="white-space:normal"><span class="mono">node sealmind.mjs topup 5 --from 0xYOUR_WALLET</span><br>Checks your SEAL balance, simulates, and prints the transaction (chain 4663, SEAL token, value 0).</td></tr>
-        <tr><td class="mono">2. Sign</td><td style="white-space:normal">Send that exact transaction from the same wallet, in your own wallet or tool.</td></tr>
+        <tr><td class="mono">2. Sign</td><td style="white-space:normal">Send that exact transaction from the same wallet, in your own wallet or tool. Easier: add <span class="mono">--wallet</span> and a page opens on your own computer (127.0.0.1) where your browser wallet signs it, then the claim runs by itself.</td></tr>
         <tr><td class="mono">3. Claim</td><td style="white-space:normal"><span class="mono">node sealmind.mjs claim 0xTX_HASH</span><br>Waits for the network and adds the credits.</td></tr>
       </tbody></table></div>
     <p class="small muted rv" style="margin-top:10px">$1 to $50 per top-up, with a daily limit for all SEAL payments. The price is checked on chain when you claim. The transaction carries your account id (from your API key), so the credits go to that key.</p>
@@ -177,6 +177,7 @@ node sealmind.mjs balance
 node sealmind.mjs verify z-ai/glm-5.3-flash
 node sealmind.mjs proxy --port 8788
 node sealmind.mjs topup <span class="n">5</span> --from 0xYOUR_WALLET   <span class="c"># prints the tx, you sign it</span>
+node sealmind.mjs topup <span class="n">5</span> --from 0xYOUR_WALLET --wallet   <span class="c"># your browser wallet signs</span>
 node sealmind.mjs claim 0xTX_HASH`
   };
   const pre = document.getElementById('c1pre'), bar = document.querySelector('#c1 .bar');

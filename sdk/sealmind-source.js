@@ -190,6 +190,58 @@ export function startProxy({ apiKey, relay, port = 8788, host = '127.0.0.1', log
   return new Promise(ok => server.listen(port, host, () => ok(server)));
 }
 
+
+// ---------- local wallet signing page (for topup --wallet) ----------
+// Serves one page on 127.0.0.1 so a browser wallet extension can sign the prepared transaction.
+// No keys pass through here: the wallet signs and sends, the page reports back only the tx hash.
+export function walletSignPage(t, { port = 8789, open = true, log = console.error } = {}) {
+  const token = createHash('sha256').update(String(Math.random()) + Date.now()).digest('hex').slice(0, 16);
+  const tx = JSON.stringify(t.tx);
+  const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>SealMind top-up</title>
+<style>body{font:16px system-ui;background:#0b0e14;color:#e8eef5;max-width:560px;margin:40px auto;padding:0 16px}button{font:600 16px system-ui;background:#3cf2c0;color:#06231b;border:0;border-radius:10px;padding:12px 18px;cursor:pointer}code{background:#151b26;padding:2px 6px;border-radius:6px;word-break:break-all}#s{margin-top:16px;color:#9fb0c3}</style>
+<h2>SealMind: top up $${t.usd} with ${t.seal.toLocaleString('en-US')} SEAL</h2>
+<p>The SEAL is burned (sent to <code>0x…dead</code>) on ${t.network}. Your wallet shows the transaction before you sign. SealMind never sees your keys.</p>
+<p>Wallet: <code>${t.tx.from}</code></p>
+<button id="b">Sign with my wallet</button><div id="s"></div>
+<script>
+const TX=${tx},CH='0x'+(${t.tx.chainId}).toString(16),s=m=>document.getElementById('s').textContent=m;
+document.getElementById('b').onclick=async()=>{try{
+ const e=window.ethereum; if(!e) return s('No browser wallet found in this browser.');
+ const [a]=await e.request({method:'eth_requestAccounts'});
+ if(a.toLowerCase()!==TX.from.toLowerCase()) return s('Switch your wallet to the account '+TX.from+' and click again.');
+ try{await e.request({method:'wallet_switchEthereumChain',params:[{chainId:CH}]})}catch(x){
+  await e.request({method:'wallet_addEthereumChain',params:[{chainId:CH,chainName:${JSON.stringify(t.network)},nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:[${JSON.stringify(t.rpc)}],blockExplorerUrls:[${JSON.stringify(t.explorer)}]}]});}
+ s('Check the transaction in your wallet…');
+ const {chainId,...p}=TX; const h=await e.request({method:'eth_sendTransaction',params:[p]});
+ s('Sent: '+h+'. Back in the terminal, credits are being added. You can close this tab.');
+ fetch('/${token}/done',{method:'POST',body:h});
+}catch(x){s('Not sent: '+(x.message||x))}};
+</script>`;
+  return new Promise((resolve, reject) => {
+    const srv = http.createServer((q, r) => {
+      if (q.method === 'GET' && q.url === '/' + token) { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return r.end(page); }
+      if (q.method === 'POST' && q.url === '/' + token + '/done') {
+        let b = ''; q.on('data', d => { b += d; if (b.length > 200) q.destroy(); });
+        q.on('end', () => { r.end('ok'); const h = b.trim(); if (/^0x[0-9a-fA-F]{64}$/.test(h)) { srv.close(); resolve(h); } });
+        return;
+      }
+      r.writeHead(404); r.end();
+    });
+    srv.on('error', reject);
+    srv.listen(port, '127.0.0.1', async () => {
+      const url = `http://127.0.0.1:${port}/${token}`;
+      log(`[sealmind] open this in the browser that has your wallet: ${url}`);
+      if (open) {
+        try {
+          const { spawn } = await import('node:child_process');
+          const c = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
+          spawn(c[0], c[1], { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+        } catch {}
+      }
+    });
+  });
+}
+
 // ---------- CLI ----------
 const HELP = `SealMind ${VERSION}: private AI, sealed on your machine.
 
@@ -198,11 +250,22 @@ const HELP = `SealMind ${VERSION}: private AI, sealed on your machine.
   node sealmind.mjs balance
   node sealmind.mjs verify [MODEL]
   node sealmind.mjs proxy [--port 8788]      OpenAI-compatible, on 127.0.0.1
-  node sealmind.mjs topup <usd> [--from 0xYOUR_WALLET]   SEAL top-up (burned); you sign it
+  node sealmind.mjs topup <usd> --from 0xYOUR_WALLET [--wallet]
+                                             SEAL top-up (burned); you sign it.
+                                             --wallet: your browser wallet signs on a local page
   node sealmind.mjs claim <tx hash>          add credits after your top-up
 
 Set SEALMIND_API_KEY=smk_… first (sealmind.tech/chat → Credit key → API key).
 `;
+async function claimLoop(sm, tx) {
+  for (let i = 0; i < 20; i++) {
+    const r = await sm.claim(tx);
+    if (r.status === 'added') { console.log(`Added $${r.usd.toFixed(2)}. Credits: $${r.credits.toFixed(4)}`); return; }
+    if (i === 0) console.error('[sealmind] waiting for the network to confirm...');
+    await new Promise(res => setTimeout(res, 6000));
+  }
+  throw new Error('Not confirmed yet. Run: node sealmind.mjs claim ' + tx);
+}
 async function cli(argv) {
   const [cmd, ...a] = argv;
   const opt = (n, d) => { const i = a.indexOf('--' + n); if (i < 0) return d; const v = a[i + 1]; a.splice(i, 2); return v; };
@@ -226,8 +289,17 @@ async function cli(argv) {
     console.error(`[sealmind] proxy on http://127.0.0.1:${port}/v1  (api key: anything, it is ignored)`); return;
   }
   if (cmd === 'topup') {
+    const wi = a.indexOf('--wallet'); const useWallet = wi >= 0; if (useWallet) a.splice(wi, 1);
     const from = opt('from', undefined);
-    const t = await createClient().sealTopup({ usd: a[0], from });
+    if (useWallet && !from) throw new Error('--wallet needs --from 0xYOUR_WALLET');
+    const sm = createClient();
+    const t = await sm.sealTopup({ usd: a[0], from });
+    if (useWallet) {
+      console.log(`Top up $${t.usd} of credits with ${t.seal.toLocaleString('en-US')} SEAL (burned) on ${t.network}. Balance and simulation OK.`);
+      const h = await walletSignPage(t);
+      console.log('Sent: ' + h + '\n' + t.explorer + '/tx/' + h);
+      await claimLoop(sm, h); return;
+    }
     console.log(`Top up $${t.usd} of credits with ${t.seal.toLocaleString('en-US')} SEAL (burned) on ${t.network}.`);
     console.log(t.checked ? `Checked: wallet has enough SEAL and the transaction simulates OK.` : `Not checked (add --from 0xYOUR_WALLET to check balance and simulate).`);
     console.log('\nSign and send this transaction in your own wallet (SealMind never sees your keys):');
@@ -235,16 +307,7 @@ async function cli(argv) {
     console.log(`\nToken: ${t.token}\nBurn address: ${t.burnTo}\nThen run: node sealmind.mjs claim <tx hash>`);
     return;
   }
-  if (cmd === 'claim') {
-    const sm = createClient();
-    for (let i = 0; i < 20; i++) {
-      const r = await sm.claim(a[0]);
-      if (r.status === 'added') { console.log(`Added $${r.usd.toFixed(2)}. Credits: $${r.credits.toFixed(4)}`); return; }
-      if (i === 0) console.error('[sealmind] waiting for the network to confirm…');
-      await new Promise(res => setTimeout(res, 6000));
-    }
-    throw new Error('Not confirmed yet. Run the same claim again in a minute.');
-  }
+  if (cmd === 'claim') { await claimLoop(createClient(), a[0]); return; }
   throw new Error('Unknown command. Run: node sealmind.mjs help');
 }
 const isMain = (() => { try { return import.meta.url === new URL('file://' + process.argv[1]).href || process.argv[1]?.endsWith('sealmind.mjs'); } catch { return false; } })();
