@@ -54,9 +54,9 @@ a.ln{color:var(--mint,#3cf2c0)}
 
   <section style="padding-block:6px 30px"><div class="wrap">
     <div class="tiers" id="tiers">
-      <div class="card tier rv"><div class="k">Tier 1</div><div class="need">1M <small>SEAL</small></div><div class="get"><b>+20</b> free messages a day</div><div class="ex">2x longer answers · 10 free API calls a day · Seal Vault: 25 notes · Agent Market: 1 agent</div></div>
-      <div class="card tier rv d1"><div class="k">Tier 2</div><div class="need">5M <small>SEAL</small></div><div class="get"><b>+50</b> free messages a day</div><div class="ex">2x longer answers · 25 free API calls a day · Seal Vault: 100 notes · Agent Market: 3 agents</div></div>
-      <div class="card tier rv d2"><div class="k">Tier 3</div><div class="need">10M <small>SEAL</small></div><div class="get"><b>+100</b> free messages a day</div><div class="ex">2x longer answers · 50 free API calls a day · Seal Vault: 300 notes · Agent Market: 10 agents</div></div>
+      <div class="card tier rv"><div class="k">Tier 1</div><div class="need">1M <small>SEAL</small></div><div class="get"><b>+20</b> free messages a day</div><div class="ex">2x longer answers · 10 free API calls a day · Seal Vault: 25 notes, 20 saved chats · Agent Market: 1 agent</div></div>
+      <div class="card tier rv d1"><div class="k">Tier 2</div><div class="need">5M <small>SEAL</small></div><div class="get"><b>+50</b> free messages a day</div><div class="ex">2x longer answers · 25 free API calls a day · Seal Vault: 100 notes, 100 saved chats · Agent Market: 3 agents</div></div>
+      <div class="card tier rv d2"><div class="k">Tier 3</div><div class="need">10M <small>SEAL</small></div><div class="get"><b>+100</b> free messages a day</div><div class="ex">2x longer answers · 50 free API calls a day · Seal Vault: 300 notes, 300 saved chats · Agent Market: 10 agents</div></div>
     </div>
     <form class="card chk rv" id="chk" autocomplete="off">
       <input id="addr" placeholder="Paste a wallet address (0x…) to see its tier" spellcheck="false" aria-label="Wallet address">
@@ -76,11 +76,11 @@ a.ln{color:var(--mint,#3cf2c0)}
 
   <section style="padding-block:20px 30px"><div class="wrap">
     <h2 class="rv">Seal Vault <span class="tag ok" style="vertical-align:middle">new</span></h2>
-    <p class="muted rv" style="max-width:720px">Private notes only you can open. Save facts, drafts, plans or instructions in your vault, then pick the notes SealMind should use in a chat.</p>
+    <p class="muted rv" style="max-width:720px">Private notes and saved chats only you can open. Save facts, drafts, plans or instructions, pick the notes SealMind should use in a chat, and turn on <b>Save my chats</b> to keep your chats encrypted in the vault.</p>
     <div class="how">
       <div class="card rv"><div class="n">1</div><h3>Check your wallet</h3><p class="muted">In <a class="ln" href="chat.html">Private AI</a>, click <b>Check my SEAL wallet</b>, then <b>Seal Vault</b> in the left panel.</p></div>
       <div class="card rv d1"><div class="n">2</div><h3>Unlock with a signature</h3><p class="muted">Your wallet signs one message. The signature makes your vault key in your browser. It is not a transaction and costs nothing.</p></div>
-      <div class="card rv d2"><div class="n">3</div><h3>Write and use notes</h3><p class="muted">Notes are encrypted before they leave your browser. Tick a note to use it in your chat. It is sent sealed to the verified enclave.</p></div>
+      <div class="card rv d2"><div class="n">3</div><h3>Notes and saved chats</h3><p class="muted">Everything is encrypted before it leaves your browser. Tick a note to use it in your chat, or open a saved chat to carry on where you left off.</p></div>
     </div>
   </div></section>
 
@@ -95,7 +95,7 @@ a.ln{color:var(--mint,#3cf2c0)}
       <li>The highest tier your wallet reaches counts. Your balance is read when you sign.</li>
       <li>The bonus counts per wallet per day, and comes after the normal free messages.</li>
       <li><b>Free API calls:</b> do the check in Private AI while your credit key is on. The wallet is linked to that key (and its API key, smk_…) for 30 days. Its SEAL balance is read again each day, and the free calls count per wallet per day, before your credits.</li>
-      <li><b>Seal Vault:</b> notes are encrypted in your browser (AES-256-GCM) with a key made from your wallet signature. SealMind stores only the encrypted data and cannot read it. Use the same wallet to open your notes again. If you lose access to that wallet, the notes cannot be recovered.</li>
+      <li><b>Seal Vault:</b> notes and saved chats are encrypted in your browser (AES-256-GCM) with a key made from your wallet signature. SealMind stores only the encrypted data and cannot read it. Saving chats is off until you turn it on, and images are not saved. Use the same wallet to open them again. If you lose access to that wallet, they cannot be recovered.</li>
       <li>It comes from the same shared daily free budget. On a very busy day, free messages can run out for everyone; paid credits keep working.</li>
       <li>Only the official SEAL counts: <span class="mono" style="word-break:break-all">0xac540d72831b579aD6f09E4AE84aEeF8d14188B9</span> on Robinhood Chain. Other tokens use the same ticker.</li>
       <li>You can also pay for credits with SEAL; SEAL paid is burned. See <a class="ln" href="burned.html">SEAL burned</a> and the <a class="ln" href="roadmap.html">Roadmap</a>.</li>
@@ -109,9 +109,9 @@ a.ln{color:var(--mint,#3cf2c0)}
 (() => {
   const $ = id => document.getElementById(id);
   const RELAY = 'https://sealmind-relay.sealmind3.workers.dev';
-  let H = null, TIERS = [{ min: 1e6, bonus: 20 }, { min: 5e6, bonus: 50 }, { min: 1e7, bonus: 100 }], API = [10, 25, 50], VLT = [25, 100, 300], MKT = [1, 3, 10], LX = 2;
+  let H = null, TIERS = [{ min: 1e6, bonus: 20 }, { min: 5e6, bonus: 50 }, { min: 1e7, bonus: 100 }], API = [10, 25, 50], VLT = [25, 100, 300], CHT = [20, 100, 300], MKT = [1, 3, 10], LX = 2;
   const fm = n => n >= 1e6 ? (n / 1e6) + 'M' : Number(n).toLocaleString('en-US');
-  const health = fetch(RELAY + '/health').then(r => r.json()).then(j => { H = j; if (j.holder && Array.isArray(j.holder.tiers) && j.holder.tiers.length) { TIERS = j.holder.tiers; if (Array.isArray(j.holder.apiTiers)) API = TIERS.map(t => { let v = 0; j.holder.apiTiers.forEach(a => { if (t.min >= a.min) v = a.bonus; }); return v; }); if (j.holder.longerAnswers) LX = j.holder.longerAnswers; VLT = j.holder.vault && Array.isArray(j.holder.vault.tiers) ? TIERS.map((t, i) => (j.holder.vault.tiers[i] || {}).bonus || 0) : TIERS.map(() => 0); MKT = j.holder.market && Array.isArray(j.holder.market.tiers) ? TIERS.map((t, i) => (j.holder.market.tiers[i] || {}).bonus || 0) : TIERS.map(() => 0); draw(); } }).catch(() => {});
+  const health = fetch(RELAY + '/health').then(r => r.json()).then(j => { H = j; if (j.holder && Array.isArray(j.holder.tiers) && j.holder.tiers.length) { TIERS = j.holder.tiers; if (Array.isArray(j.holder.apiTiers)) API = TIERS.map(t => { let v = 0; j.holder.apiTiers.forEach(a => { if (t.min >= a.min) v = a.bonus; }); return v; }); if (j.holder.longerAnswers) LX = j.holder.longerAnswers; VLT = j.holder.vault && Array.isArray(j.holder.vault.tiers) ? TIERS.map((t, i) => (j.holder.vault.tiers[i] || {}).bonus || 0) : TIERS.map(() => 0); CHT = j.holder.chats && Array.isArray(j.holder.chats.tiers) ? TIERS.map((t, i) => (j.holder.chats.tiers[i] || {}).bonus || 0) : TIERS.map(() => 0); MKT = j.holder.market && Array.isArray(j.holder.market.tiers) ? TIERS.map((t, i) => (j.holder.market.tiers[i] || {}).bonus || 0) : TIERS.map(() => 0); draw(); } }).catch(() => {});
   function draw(mine) {
     const box = $('tiers'); box.replaceChildren();
     TIERS.forEach((t, i) => {
@@ -119,7 +119,7 @@ a.ln{color:var(--mint,#3cf2c0)}
       const k = document.createElement('div'); k.className = 'k'; k.textContent = 'Tier ' + (i + 1);
       const nd = document.createElement('div'); nd.className = 'need'; nd.textContent = fm(t.min) + ' '; const sm = document.createElement('small'); sm.textContent = 'SEAL'; nd.append(sm);
       const g = document.createElement('div'); g.className = 'get'; const b = document.createElement('b'); b.textContent = '+' + t.bonus; g.append(b, ' free messages a day');
-      const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = LX + 'x longer answers' + (API[i] ? ' · ' + API[i] + ' free API calls a day' : '') + (VLT[i] ? ' · Seal Vault: ' + VLT[i] + ' notes' : '') + (MKT[i] ? ' · Agent Market: ' + MKT[i] + (MKT[i] === 1 ? ' agent' : ' agents') : '');
+      const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = LX + 'x longer answers' + (API[i] ? ' · ' + API[i] + ' free API calls a day' : '') + (VLT[i] ? ' · Seal Vault: ' + VLT[i] + ' notes' + (CHT[i] ? ', ' + CHT[i] + ' saved chats' : '') : '') + (MKT[i] ? ' · Agent Market: ' + MKT[i] + (MKT[i] === 1 ? ' agent' : ' agents') : '');
       c.append(k, nd, g, ex);
       if (mine === i) { const y = document.createElement('span'); y.className = 'tag ok you'; y.textContent = 'this wallet'; c.append(y); }
       box.append(c);

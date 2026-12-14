@@ -39,7 +39,7 @@
   };
   // Credit key: made here, kept on this device. The relay only uses it to compute the account
   // id (a hash) and does not store it. Losing it means losing the credits on it.
-  const b64u = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const b64u = b => { let t = ''; for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   let ckey = ls.get('sm_ck');
   if (!/^[A-Za-z0-9_-]{43}$/.test(ckey || '')) { ckey = b64u(crypto.getRandomValues(new Uint8Array(32))); ls.set('sm_ck', ckey); }
   async function acctId(k) {
@@ -579,6 +579,7 @@
       });
       if (first) setMeta(me, tag('sealed · E2EE v4', 'ok'));
       history.push({ role: 'assistant', content: (r.text || '').trim() });
+      cAuto(aiMsg);
       const before = credits;
       const secs = ((performance.now() - t0) / 1000).toFixed(1);
       setMeta(aiMsg, tag('opened on your device', 'ok'), tag(model.name), tag('checking signature…', 'vi'));
@@ -642,9 +643,10 @@
   document.querySelector('.sugs').onclick = e => { const b = e.target.closest('button'); if (b) send(b.textContent); };
   $('newc').onclick = $('wipe').onclick = () => {
     if (ctl) ctl.abort();
+    const wasSaved = !!cCur; cCur = null;
     history = []; pend = null; showPend();
-    $('msgs').innerHTML = `<div class="empty" id="empty"><div class="orb"></div><h2 style="font-size:30px">Fresh, sealed chat.</h2><p class="muted">The last chat was wiped from this tab. There was never a copy on our side.</p></div>`;
-    SM.toast('Chat wiped from this device');
+    $('msgs').innerHTML = `<div class="empty" id="empty"><div class="orb"></div><h2 style="font-size:30px">Fresh, sealed chat.</h2><p class="muted">${wasSaved ? 'The last chat was cleared from this tab. Its encrypted copy stays in your Seal Vault.' : 'The last chat was wiped from this tab. There was never a copy on our side.'}</p></div>`;
+    SM.toast(wasSaved ? 'New chat. The saved copy stays in your vault.' : 'Chat wiped from this device');
   };
   $('recheck').onclick = () => verify(true);
   $('sideBtn').onclick = () => { $('side').classList.toggle('show'); $('insp').classList.remove('show'); };
@@ -660,6 +662,7 @@
   }
   function freshChat(title, sub) {
     if (ctl) ctl.abort();
+    cCur = null;
     history = []; pend = null; showPend();
     $('msgs').innerHTML = '';
     const d = document.createElement('div'); d.className = 'empty'; d.id = 'empty';
@@ -771,7 +774,8 @@ console.log((await ask(process.argv.slice(2).join(' ') || 'Hello')).text);`;
   // Notes are encrypted here with AES-GCM. The key comes from your wallet's signature of a fixed
   // message and stays in this tab's memory. The relay stores only the ciphertext.
   const VAULT_BODY_MAX = 40000, VAULT_CHAT_MAX = 20000;
-  let vKey = null, vAddr = null, vItems = [], vUse = new Set(), vMeta = { limit: 0, used: 0 }, vMd = null;
+  let vKey = null, vAddr = null, vItems = [], vUse = new Set(), vMeta = { limit: 0, used: 0 }, vMd = null, vTab = 'notes';
+  let cList = [], cCur = null, cMeta = { limit: 0, used: 0 }, cBusy = false, cWarned = false;
   const te = new TextEncoder(), td = new TextDecoder();
   const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
   const vMsg = a => 'SealMind Seal Vault key\nWallet: ' + a + '\n\nSigning this unlocks your Seal Vault in this browser. It is not a transaction and costs nothing. Only sign this on sealmind.tech.';
@@ -796,14 +800,16 @@ console.log((await ask(process.argv.slice(2).join(' ') || 'Hello')).text);`;
     const r = await fetch(RELAY + path, { ...init, headers: { Authorization: 'Bearer ' + token, ...(init.body ? { 'Content-Type': 'application/json' } : {}) } });
     const j = await r.json().catch(() => ({}));
     if (r.status === 401 || j.error === 'holder_required') { holder = null; vLock(); renderQuota(); throw new Error('Your SEAL holder check has ended (it lasts until 00:00 UTC). Check your SEAL wallet again, then open the vault.'); }
-    if (!r.ok) throw new Error(j.error === 'vault_full' ? 'Your vault is full (' + j.limit + ' notes for your tier). Delete a note, or hold more SEAL for a bigger vault.'
+    if (!r.ok) throw new Error(j.error === 'chats_full' ? 'Your saved chats are full (' + j.limit + ' for your tier). Delete an old chat, or hold more SEAL for more space.'
+      : j.error === 'chat_too_large' ? 'This chat is too long to save.'
+      : j.error === 'vault_full' ? 'Your vault is full (' + j.limit + ' notes for your tier). Delete a note, or hold more SEAL for a bigger vault.'
       : j.error === 'too_many_writes' ? 'Too many saves in a short time. Wait a few minutes.'
       : j.error === 'note_too_large' || j.error === 'bad_blob' ? 'This note is too long. Make it shorter.'
       : 'The vault could not be reached (' + (j.error || r.status) + '). Try again.');
     return j;
   }
-  function vLock() { vKey = null; vAddr = null; vItems = []; vUse.clear(); vChip(); vSide(); }
-  function vSide() { $('vaultS').textContent = vKey ? 'Unlocked · ' + vItems.length + ' / ' + vMeta.limit + ' notes' : holder ? 'Locked · click to unlock' : 'Private notes for SEAL holders'; }
+  function vLock() { vKey = null; vAddr = null; vItems = []; vUse.clear(); cList = []; cCur = null; cMeta = { limit: 0, used: 0 }; vChip(); vSide(); }
+  function vSide() { $('vaultS').textContent = vKey ? 'Unlocked · ' + vItems.length + (vItems.length === 1 ? ' note' : ' notes') + (cOk() ? ' · ' + cList.length + (cList.length === 1 ? ' chat' : ' chats') : '') : holder ? 'Locked · click to unlock' : 'Private notes and chats for SEAL holders'; }
   function vChip() {
     const n = vItems.filter(x => vUse.has(x.id)).length;
     $('vChip').hidden = !n; $('vChipT').textContent = agent && agent.mk ? '🔒 Vault notes are off for market agents' : '🔒 Using ' + n + (n === 1 ? ' vault note' : ' vault notes') + ' in this chat';
@@ -825,7 +831,7 @@ console.log((await ask(process.argv.slice(2).join(' ') || 'Hello')).text);`;
     if (!vc) { SM.toast('Seal Vault is not live yet.'); return; }
     if (!holder) {
       vModal(`<h3>Seal Vault</h3>
-        <p class="muted small">Private notes only you can open. Save facts, drafts, plans or instructions, then let SealMind use them in a chat when you choose.</p>
+        <p class="muted small">Private notes and saved chats only you can open. Save facts, drafts, plans or instructions, let SealMind use them in a chat when you choose, and keep your chats to come back to later.</p>
         <ol class="vsteps"><li>Notes are encrypted in this browser with a key from your wallet signature.</li><li>SealMind's server only stores scrambled data it cannot read.</li><li>A note is opened only here, and sent sealed to the verified enclave when you pick it for a chat.</li></ol>
         <p class="small" style="margin:12px 0 0">For SEAL holders: ${escH(tierTxt())}.</p>
         <div class="agbar"><button class="btn pri sm" id="vHold" type="button">Check my SEAL wallet</button></div>`);
@@ -863,6 +869,7 @@ console.log((await ask(process.argv.slice(2).join(' ') || 'Hello')).text);`;
           ls.set('sm_vok_' + holder, '1');
         }
         vKey = key; vAddr = holder; vItems = items; vMeta = { limit: j.limit, used: j.used };
+        if (cOk()) { try { await cLoad(); } catch {} }
         vSide(); vRender(failed ? failed + (failed === 1 ? ' note' : ' notes') + ' could not be opened and are hidden.' : '');
       } catch (e) {
         const box = vq('vE'); if (box) { box.style.color = '#ff8a8a'; box.textContent = e?.code === 4001 ? 'You cancelled in the wallet.' : String(e?.message || 'Something went wrong.').slice(0, 240); }
@@ -871,7 +878,8 @@ console.log((await ask(process.argv.slice(2).join(' ') || 'Hello')).text);`;
   }
   function vRender(note) {
     const q = (vMd && vq('vF')) ? vq('vF').value : '';
-    vModal(`<h3>Seal Vault</h3>
+    if (vTab === 'chats' && cOk()) return cRender(note);
+    vModal(`<h3>Seal Vault</h3>${cTabs('notes')}
       <p class="muted small">Only you can open these notes. Tick a note to use it in your chat. It is sent sealed to the verified enclave with your next messages.</p>
       <div class="vtop"><input id="vF" placeholder="Search your notes" autocomplete="off"><button class="btn pri sm" id="vN" type="button">+ New note</button></div>
       <div class="vmeta" id="vM"></div>
@@ -893,6 +901,7 @@ console.log((await ask(process.argv.slice(2).join(' ') || 'Hello')).text);`;
     };
     vq('vN').onclick = () => { if (vItems.length >= vMeta.limit) { SM.toast('Your vault is full for your tier.'); return; } vEdit(null); };
     vq('vX').onclick = () => { vLock(); vMd.classList.remove('open'); SM.toast('Seal Vault locked'); };
+    cTabWire();
   }
   function vEdit(n) {
     vModal(`<h3>${n ? 'Edit note' : 'New note'}</h3>
@@ -927,6 +936,129 @@ console.log((await ask(process.argv.slice(2).join(' ') || 'Hello')).text);`;
         vSide(); vChip(); vRender(); SM.toast('Note deleted');
       } catch (e) { vq('vE').textContent = String(e?.message || 'Could not delete.').slice(0, 240); }
     };
+  }
+
+  // ---------- Saved chats (inside Seal Vault) ----------
+  // A whole chat is encrypted here with the vault key and stored as ciphertext. The list holds only an
+  // encrypted title line, so opening the list never downloads your chats. Images are not saved.
+  const cOk = () => !!H.holder?.chats;
+  const cOn = () => vKey && cOk() && ls.get('sm_csave_' + vAddr) === '1';
+  function cTabs(on) {
+    if (!cOk()) return '';
+    return `<div class="vtabs"><button type="button" data-tab="notes" class="${on === 'notes' ? 'on' : ''}">Notes · ${vItems.length}</button><button type="button" data-tab="chats" class="${on === 'chats' ? 'on' : ''}">Saved chats · ${cList.length}</button></div>`;
+  }
+  function cTabWire() { vMd.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { vTab = b.dataset.tab; vRender(); }); }
+  async function cLoad() {
+    const j = await vApi('/chats');
+    const out = [];
+    for (const it of j.items) { try { const m = await vOpen('cm:' + it.id, it.meta); out.push({ id: it.id, t: String(m.t || 'Untitled chat'), n: Number(m.n) || 0, ag: m.ag ? String(m.ag) : '', at: it.updated }); } catch {} }
+    cList = out; cMeta = { limit: j.limit, used: j.used };
+  }
+  function cSnapshot() {
+    const msgs = history.map(m => {
+      if (typeof m.content === 'string') return { r: m.role, c: m.content };
+      const t = (m.content || []).filter(x => x.type === 'text').map(x => x.text).join('\n');
+      return { r: m.role, c: t, img: true };
+    });
+    const first = msgs.find(m => m.r === 'user');
+    const t = (first ? first.c : 'Chat').replace(/\s+/g, ' ').trim().slice(0, 70) || 'Chat';
+    const ag = agent ? { name: agent.name, model: agent.model, instr: agent.instr, ...(agent.mk ? { mk: true, id: agent.id, icon: agent.icon, by: agent.by } : {}) } : null;
+    return { t, msgs, model: model.id, ag };
+  }
+  async function cSave() {
+    if (!vKey || !history.length) return null;
+    const snap = cSnapshot();
+    const id = cCur || 'c_' + b64u(crypto.getRandomValues(new Uint8Array(12)));
+    if (!cCur && cList.length >= cMeta.limit) throw new Error('Your saved chats are full (' + cMeta.limit + ' for your tier). Delete an old chat in Seal Vault.');
+    const max = H.holder?.chats?.itemBytes || 262144;
+    let msgs = snap.msgs, blob, cut = 0;
+    for (;;) {
+      blob = await vSeal('c:' + id, { v: 1, t: snap.t, model: snap.model, ag: snap.ag, msgs, cut });
+      if (blob.length <= max || msgs.length <= 2) break;
+      msgs = msgs.slice(2); cut += 2; // drop the oldest question and answer until it fits
+    }
+    if (blob.length > max) throw new Error('This chat is too long to save.');
+    const meta = await vSeal('cm:' + id, { t: snap.t, n: snap.msgs.length, ag: snap.ag ? snap.ag.name : '' });
+    const j = await vApi('/chats/' + id, { method: 'PUT', body: JSON.stringify({ blob, meta }) });
+    cCur = id; cMeta = { limit: j.limit, used: j.used };
+    cList = [{ id, t: snap.t, n: snap.msgs.length, ag: snap.ag ? snap.ag.name : '', at: j.updated }, ...cList.filter(x => x.id !== id)];
+    vSide();
+    return cut;
+  }
+  async function cAuto(aiMsg) {
+    if (!cOn() || cBusy) return;
+    cBusy = true;
+    try {
+      const cut = await cSave();
+      const m = aiMsg && aiMsg.querySelector('.meta'); if (m) { const t = tag(cut ? 'saved to vault · oldest ' + cut + ' messages left out' : 'saved to vault', 'ok'); t.classList.add('in'); m.append(t); }
+    } catch (e) { if (!cWarned) { cWarned = true; SM.toast(String(e?.message || 'Could not save this chat.').slice(0, 160)); } }
+    finally { cBusy = false; }
+  }
+  async function cOpen(id) {
+    if (busy) { SM.toast('Wait for the answer to finish first.'); return; }
+    const j = await vApi('/chats/' + encodeURIComponent(id));
+    const o = await vOpen('c:' + id, j.blob);
+    if (ctl) ctl.abort();
+    const a = o.ag && typeof o.ag.name === 'string' && typeof o.ag.instr === 'string' ? o.ag : null;
+    agent = a; const m = MODELS.find(x => x.id === (a ? a.model : o.model)) || MODELS[0];
+    if (m !== model) { model = m; renderModels(); if (!checked.has(model.id)) verify(); }
+    renderAgents(); vChip();
+    history = []; pend = null; showPend(); $('msgs').innerHTML = '';
+    if (o.cut) { const n = document.createElement('div'); n.className = 'muted small'; n.style.cssText = 'text-align:center;margin:6px 0 10px'; n.textContent = 'The oldest ' + o.cut + ' messages were left out when this chat was saved, to fit the vault.'; $('msgs').append(n); }
+    for (const x of o.msgs || []) {
+      const role = x.r === 'assistant' ? 'assistant' : 'user', text = String(x.c || '');
+      history.push({ role, content: text });
+      const el = addMsg(role === 'user' ? 'me' : 'ai', '');
+      const b = el.querySelector('.bub');
+      if (role === 'user') b.textContent = text; else b.innerHTML = md(text);
+      setMeta(el, tag(role === 'user' ? (x.img ? 'from Seal Vault · image not saved' : 'from Seal Vault') : 'from Seal Vault', 'vi'));
+    }
+    cCur = id;
+    $('msgs').scrollTop = $('msgs').scrollHeight;
+    $('side').classList.remove('show');
+    SM.toast('Chat opened from your vault. New messages keep saving to it' + (cOn() ? '.' : ' when saving is on.'));
+  }
+  function cRender(note) {
+    vModal(`<h3>Seal Vault</h3>${cTabs('chats')}
+      <p class="muted small">Your chats, encrypted in this browser with your vault key. SealMind stores only data it cannot read. Images are not saved.</p>
+      <label class="vsw"><input type="checkbox" id="cSv" ${cOn() ? 'checked' : ''}><span><b>Save my chats</b><small>After each answer, the chat is encrypted and saved here. Off by default.</small></span></label>
+      <div class="vtop"><input id="vF" placeholder="Search saved chats" autocomplete="off"><button class="btn pri sm" id="cNow" type="button">Save this chat now</button></div>
+      <div class="vmeta" id="vM"></div>
+      <div class="vlist" id="vL"></div>
+      <div class="small" id="vE" style="color:#ff8a8a;min-height:1em;margin-top:6px"></div>
+      <div class="agbar"><span class="sp"></span><button class="btn ghost sm" id="vX" type="button">Lock vault</button></div>`);
+    const draw = () => {
+      const f = vq('vF').value.trim().toLowerCase();
+      const list = cList.filter(c => !f || c.t.toLowerCase().includes(f) || c.ag.toLowerCase().includes(f));
+      vq('vM').textContent = cList.length + ' / ' + cMeta.limit + ' chats' + (note ? ' · ' + note : '');
+      vq('vL').innerHTML = list.length ? list.map(c => `<div class="vnote vchat${c.id === cCur ? ' cur' : ''}"><span class="vci">💬</span><div class="min"><b>${escH(c.t)}</b><small>${c.n} messages${c.ag ? ' · ' + escH(c.ag) : ''} · ${fmtAt(c.at)}${c.id === cCur ? ' · open now' : ''}</small></div><span class="vact"><button type="button" class="ed" data-c="${escH(c.id)}">open</button><button type="button" class="ed" data-d="${escH(c.id)}">delete</button></span></div>`).join('')
+        : `<p class="muted small" style="margin:6px 0">${cList.length ? 'No chat matches.' : 'No saved chats yet. Turn on "Save my chats", or click "Save this chat now".'}</p>`;
+    };
+    draw();
+    vq('vF').oninput = draw;
+    vq('cSv').onchange = e => { ls.set('sm_csave_' + vAddr, e.target.checked ? '1' : null); cWarned = false; SM.toast(e.target.checked ? 'Chats will be saved to your vault after each answer' : 'Chat saving is off'); if (e.target.checked && history.length && !busy) cAuto(null).then(() => { if (vMd?.classList.contains('open') && vTab === 'chats') cRender(); }); };
+    vq('cNow').onclick = async () => {
+      if (!history.length) { vq('vE').textContent = 'This chat is empty. Ask something first.'; return; }
+      if (busy) { vq('vE').textContent = 'Wait for the answer to finish first.'; return; }
+      vq('cNow').disabled = true;
+      try { await cSave(); cRender(); SM.toast('Chat encrypted and saved'); }
+      catch (e) { const x = vq('vE'); if (x) x.textContent = String(e?.message || 'Could not save.').slice(0, 240); const b = vq('cNow'); if (b) b.disabled = false; }
+    };
+    vq('vL').onclick = async e => {
+      const o = e.target.closest('[data-c]'), d = e.target.closest('[data-d]');
+      try {
+        if (o) { o.disabled = true; await cOpen(o.dataset.c); vMd.classList.remove('open'); return; }
+        if (d) {
+          if (d.dataset.sure !== '1') { d.dataset.sure = '1'; d.textContent = 'sure?'; return; }
+          const j = await vApi('/chats/' + encodeURIComponent(d.dataset.d), { method: 'DELETE' });
+          cList = cList.filter(c => c.id !== d.dataset.d); cMeta = { limit: j.limit, used: j.used };
+          if (cCur === d.dataset.d) cCur = null;
+          vSide(); cRender(); SM.toast('Saved chat deleted');
+        }
+      } catch (err) { const x = vq('vE'); if (x) x.textContent = String(err?.message || 'Something went wrong.').slice(0, 240); if (o) o.disabled = false; }
+    };
+    vq('vX').onclick = () => { vLock(); vMd.classList.remove('open'); SM.toast('Seal Vault locked'); };
+    cTabWire();
   }
   $('vaultB').onclick = vaultOpen;
 
