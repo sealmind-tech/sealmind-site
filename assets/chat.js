@@ -616,9 +616,131 @@
       aiMsg.classList.remove('think'); aiMsg.querySelector('.bub').classList.remove('stream');
       $('pipe').classList.remove('busy');
       lit(1, false); lit(2, false);
-      busy = false; ctl = null; $('send').disabled = false; $('imgB').disabled = false; $('inp').focus();
+      busy = false; ctl = null; $('send').disabled = false; $('imgB').disabled = council; $('inp').focus();
     }
   }
+
+  // ---------- AI Council (SEAL holders): one question to every model, then a summary ----------
+  // All calls of one question share one council id. The relay counts the first call as one message
+  // and lets the next calls of the same id through (up to 6). Every call is still sealed in this browser.
+  let council = false;
+  const cnTiers = () => H.holder?.council?.tiers || [];
+  function cnSet(on) {
+    council = on;
+    $('cnB').classList.toggle('on', on); $('cnB').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('inp').placeholder = on ? 'Ask all 5 models at once…' : 'Message privately…';
+    $('imgB').disabled = on || busy;
+    if (on && pend) { pend = null; showPend(); }
+  }
+  function cnErr(e, code) {
+    if (code === 'council_limit') { const t = cnTiers(); return 'You used your AI Council questions for today' + ((e?.error?.limit ?? e?.limit) ? ' (' + (e?.error?.limit ?? e?.limit) + ' for your tier)' : '') + '. They reset at 00:00 UTC.' + (t.length ? ' Tiers: ' + t.map(x => (x.min >= 1e6 ? x.min / 1e6 + 'M' : x.min) + '+ SEAL → ' + x.bonus).join(' · ') + ' a day.' : ''); }
+    if (code === 'council_holder_only') return 'AI Council is for SEAL holders. Check your SEAL wallet first (left panel).';
+    if (code === 'council_off') return 'AI Council is off right now.';
+    return errText(e);
+  }
+  async function councilSend(text) {
+    text = text.trim();
+    if (!text || busy) return;
+    if (!(await ensureSession())) return;
+    if (!holder) { SM.toast('AI Council is for SEAL holders. Check your SEAL wallet first.'); return; }
+    if (agent && agent.mk) { SM.toast('AI Council does not run with market agents. Switch to the default assistant.'); return; }
+    busy = true; $('send').disabled = true; $('imgB').disabled = true; $('cnB').disabled = true;
+    $('inp').value = ''; $('inp').style.height = '';
+    const me = addMsg('me', text);
+    setMeta(me, tag('AI Council · sealing in this browser…', 'vi'));
+    $('pipe').classList.add('busy');
+    const cid = b64u(crypto.getRandomValues(new Uint8Array(12)));
+    const cc = window.SMNear.create({ relay: RELAY + '/c/' + cid, token });
+    let sys = SYSTEM + ' Keep your answer under about 180 words.';
+    const vn = vNotesForChat(); if (vn) sys += vn;
+    const msgs = [{ role: 'system', content: sys }, ...history.slice(-8).filter(m => typeof m.content === 'string'), { role: 'user', content: text }];
+    const box = document.createElement('div'); box.className = 'council';
+    box.innerHTML = MODELS.map((m, i) => `<div class="cn-card" data-i="${i}"><div class="cn-h"><b>${escH(m.name)}</b><span class="cn-st">checking enclave…</span></div><div class="cn-b"><span class="typing"><i></i><i></i><i></i></span></div><div class="meta"></div></div>`).join('');
+    $('msgs').append(box); $('msgs').scrollTop = $('msgs').scrollHeight;
+    const card = i => box.querySelector('[data-i="' + i + '"]');
+    const before = credits;
+    let started = false;
+    const answers = [];
+    try {
+      // 1) check every model's enclave in this browser
+      const ok = await Promise.all(MODELS.map(async (m, i) => {
+        try {
+          const s = await cc.verify(m.id);
+          const good = s.gateway.tcb === 'UpToDate' && s.models.length > 0 && s.models.every(x => x.gpu === 'verified' && x.tcb === 'UpToDate');
+          card(i).querySelector('.cn-st').textContent = good ? 'enclave verified ✓' : 'enclave check failed';
+          if (!good) { card(i).classList.add('off'); card(i).querySelector('.cn-b').textContent = 'Skipped: the enclave check did not pass.'; }
+          return good;
+        } catch { card(i).classList.add('off'); card(i).querySelector('.cn-st').textContent = 'enclave check failed'; card(i).querySelector('.cn-b').textContent = 'Skipped: the enclave check did not pass.'; return false; }
+      }));
+      const use = MODELS.map((m, i) => i).filter(i => ok[i]);
+      if (use.length < 2) throw Object.assign(new Error('few'), { cn: 'Not enough models passed the enclave check. Nothing was used. Try again in a minute.' });
+      // 2) ask: the first call opens the council, the rest follow a moment later
+      const ask = async i => {
+        const m = MODELS[i], c = card(i), b = c.querySelector('.cn-b');
+        c.querySelector('.cn-st').textContent = 'sealed · waiting…';
+        let first = true;
+        const r = await cc.chat({ model: m.id, messages: msgs, maxTokens: 700, onDelta: (_, full) => {
+          if (first) { first = false; c.classList.add('live'); c.querySelector('.cn-st').textContent = 'opening on your device…'; }
+          b.innerHTML = md(full.replace(/^\s+/, ''));
+        } });
+        c.classList.remove('live');
+        const t = (r.text || '').trim();
+        b.innerHTML = md(t || '(empty answer)');
+        c.querySelector('.cn-st').textContent = 'opened on your device';
+        answers[i] = t;
+        let v = null; try { v = r.id ? await cc.verifyAnswer(r.id) : null; } catch {}
+        setMeta(c, v ? tag('signed by enclave ✓', 'ok') : tag('signature not checked', 'warn'));
+        return t;
+      };
+      const firstP = ask(use[0]);
+      let firstErr = null; firstP.catch(e => { firstErr = e; });
+      await new Promise(r => setTimeout(r, 600));
+      if (firstErr) throw firstErr;
+      started = true;
+      const res = await Promise.allSettled([firstP, ...use.slice(1).map(ask)]);
+      res.forEach((x, k) => { if (x.status === 'rejected') { const c = card(use[k]); c.classList.add('off'); c.querySelector('.cn-st').textContent = 'no answer'; c.querySelector('.cn-b').textContent = 'This model did not answer.'; } });
+      const got = use.filter(i => answers[i]);
+      if (!got.length) throw res.find(x => x.status === 'rejected')?.reason || new Error('none');
+      setMeta(me, tag('AI Council · sealed · E2EE v4', 'ok'), tag(got.length + ' models'));
+      // 3) summary on the selected model (same council, no extra message)
+      const sm = addMsg('ai', '');
+      sm.classList.add('think', 'cn-sum');
+      sm.querySelector('.bub').innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+      setMeta(sm, tag('writing the council summary…', 'vi'));
+      const sumModel = ok[MODELS.indexOf(model)] ? model : MODELS[got[0]];
+      const prompt = 'Question: ' + text + '\n\n' + got.map(i => '### ' + MODELS[i].name + '\n' + answers[i].slice(0, 2500)).join('\n\n') +
+        '\n\nCompare these answers. Write three short sections with these exact headings: "Where they agree", "Where they differ" (name the models), "Best answer" (one clear answer for the user). Under 220 words. Do not invent facts that no model said.';
+      let sf = true;
+      const r = await cc.chat({ model: sumModel.id, maxTokens: 800, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: prompt }], onDelta: (_, full) => {
+        if (sf) { sf = false; sm.classList.remove('think'); }
+        sm.querySelector('.bub').innerHTML = md(full.replace(/^\s+/, ''));
+        $('msgs').scrollTop = $('msgs').scrollHeight;
+      } });
+      const sum = (r.text || '').trim();
+      sm.querySelector('.bub').innerHTML = md(sum);
+      let v = null; try { v = r.id ? await cc.verifyAnswer(r.id) : null; } catch {}
+      setMeta(sm, tag('AI Council summary', 'ok'), tag(sumModel.name), v ? tag('signed by enclave ✓', 'ok') : tag('signature not checked', 'warn'));
+      history.push({ role: 'user', content: text }, { role: 'assistant', content: 'AI Council summary (' + got.length + ' models):\n' + sum });
+      cAuto(sm);
+    } catch (e) {
+      const code = e?.error?.error || e?.code || (/council_[a-z_]+/.exec(String(e?.message || '')) || [])[0];
+      const msg = e?.cn || cnErr(e, code);
+      if (!started) { box.remove(); setMeta(me, tag('not sent', 'warn')); const a = addMsg('ai', ''); a.querySelector('.bub').textContent = msg; setMeta(a, tag('not sent', 'warn')); }
+      else SM.toast(msg.slice(0, 160));
+      if (e?.status === 401) { token = null; store.set('sm_tok', null); ai = null; }
+    } finally {
+      $('pipe').classList.remove('busy');
+      const j = await refresh().catch(() => null);
+      if (j && before != null && j.credits != null && j.credits < before) SM.toast('AI Council used $' + ((before - j.credits) / 1e6).toFixed(4) + ' of credits.');
+      busy = false; $('send').disabled = false; $('cnB').disabled = false; $('imgB').disabled = council; $('inp').focus();
+    }
+  }
+  $('cnB').onclick = () => {
+    if (busy) return;
+    if (!council && H.holder && !H.holder.council) { SM.toast('AI Council is not on yet.'); return; }
+    cnSet(!council);
+    SM.toast(council ? 'AI Council on: your next question goes to all 5 models, then a summary. Holders only. Counts as 1 message.' : 'AI Council off');
+  };
 
   // ---------- wiring ----------
   $('models').onclick = e => {
@@ -630,7 +752,7 @@
     if (!checked.has(model.id)) verify();
     else if (checked.get(model.id)) { $('ver').classList.add('on'); $('verT').textContent = '✓ Verified'; }
   };
-  $('form').addEventListener('submit', e => { e.preventDefault(); send($('inp').value); });
+  $('form').addEventListener('submit', e => { e.preventDefault(); (council ? councilSend : send)($('inp').value); });
   $('imgB').onclick = () => $('imgF').click();
   $('imgF').onchange = e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) takeImage(f); };
   $('imgX').onclick = () => { pend = null; showPend(); };
@@ -638,9 +760,9 @@
   ['dragenter', 'dragover'].forEach(n => $('form').addEventListener(n, e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); $('form').classList.add('drop'); } }));
   ['dragleave', 'drop'].forEach(n => $('form').addEventListener(n, () => $('form').classList.remove('drop')));
   $('form').addEventListener('drop', e => { const f = [...(e.dataTransfer?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); takeImage(f); } });
-  $('inp').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send($('inp').value); } });
+  $('inp').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); (council ? councilSend : send)($('inp').value); } });
   $('inp').addEventListener('input', e => { e.target.style.height = 'auto'; e.target.style.height = Math.min(160, e.target.scrollHeight) + 'px'; });
-  document.querySelector('.sugs').onclick = e => { const b = e.target.closest('button'); if (b) send(b.textContent); };
+  document.querySelector('.sugs').onclick = e => { const b = e.target.closest('button'); if (b) (council ? councilSend : send)(b.textContent); };
   $('newc').onclick = $('wipe').onclick = () => {
     if (ctl) ctl.abort();
     const wasSaved = !!cCur; cCur = null;
