@@ -571,6 +571,8 @@
     try {
       const r = await client().chat({
         model: model.id, messages: msgs, signal: ctl.signal,
+        // market agent: name it to the relay, so its creator gets a part of paid messages
+        headers: agent && agent.mk && agent.model === model.id ? { 'X-SealMind-Agent': agent.mk } : undefined,
         onDelta: (_, full) => {
           if (first) { first = false; aiMsg.classList.remove('think'); aiMsg.querySelector('.bub').classList.add('stream'); setMeta(me, tag('sealed · E2EE v4', 'ok'), tag('X25519 + XChaCha20-Poly1305')); setMeta(aiMsg, tag('opening on your device…', 'vi')); packet($('k2'), -1).then(() => packet($('k1'), -1)); }
           const b = aiMsg.querySelector('.bub'); b.innerHTML = md(full.replace(/^\s+/, ''));

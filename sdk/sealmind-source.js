@@ -6,7 +6,7 @@ import { InferenceClient } from '@nearai/inference-sdk';
 import http from 'node:http';
 import { createHash } from 'node:crypto';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 const SEAL_CHAIN = 4663; // Robinhood Chain
 export const DEFAULT_RELAY = 'https://sealmind-relay.sealmind3.workers.dev';
 export const DEFAULT_MODEL = 'z-ai/glm-5.3-flash';
@@ -44,8 +44,34 @@ export function createClient({ apiKey, relay = process.env.SEALMIND_RELAY || DEF
     if (!r.ok) { const m = typeof j.error === 'string' ? j.error : j.error?.message || 'HTTP ' + r.status; const e = new Error('SealMind relay: ' + m); e.status = r.status; e.body = j; throw e; }
     return j;
   };
+  // Agent Market: recipes are public, fetched once and kept for 5 minutes.
+  const agentCache = new Map();
+  const getAgent = async id => {
+    if (!/^[A-Za-z0-9_-]{10,24}$/.test(String(id || ''))) throw new Error('Agent id looks wrong (copy it from sealmind.tech/market).');
+    const c = agentCache.get(id); if (c && c.at > Date.now() - 300000) return c.a;
+    const a = await relayJson('/market/' + encodeURIComponent(id));
+    agentCache.set(id, { a, at: Date.now() }); return a;
+  };
+  // Adds the agent's instructions as the first system message and names the agent to the relay,
+  // so the creator gets their part of a paid call. The model is the one the agent was built for.
+  const withAgent = async (req, id) => {
+    const a = await getAgent(id);
+    const messages = [{ role: 'system', content: a.instr }, ...req.messages];
+    return { req: { ...req, model: a.model, messages }, headers: { 'X-SealMind-Agent': a.id }, agent: a };
+  };
   const api = {
     inner,
+    /** Market agents: [{ id, name, about, cat, model, by, uses }]. Filter by cat or a search word. */
+    async agents({ cat, q } = {}) {
+      const j = await relayJson('/market');
+      const w = String(q || '').toLowerCase();
+      return j.items.filter(a => (!cat || a.cat === cat) && (!w || (a.name + ' ' + a.about).toLowerCase().includes(w)))
+        .map(({ instr, ...a }) => a);
+    },
+    /** One market agent, with its open instructions. */
+    agent: getAgent,
+    /** Internal: request + headers for an agent call (used by chat and the proxy). */
+    withAgent,
     /** Models and prices (USD per 1M tokens, input/output). */
     async models() {
       const h = await relayJson('/health');
@@ -64,10 +90,12 @@ export function createClient({ apiKey, relay = process.env.SEALMIND_RELAY || DEF
      * Sealed chat. Any OpenAI chat field can be passed (temperature, tools, …).
      * Returns { id, text, message, usage, finishReason, verified }.
      */
-    async chat({ model = DEFAULT_MODEL, messages, onDelta, signal, maxTokens = 2000, verify = verifyEach, ...rest }) {
+    async chat({ model = DEFAULT_MODEL, messages, onDelta, signal, maxTokens = 2000, verify = verifyEach, agent, ...rest }) {
       if (!Array.isArray(messages)) throw new Error('messages must be an array');
-      const req = { max_tokens: maxTokens, ...rest, model, messages, stream: true, stream_options: { include_usage: true } };
-      const stream = await inner.chat.completions.create(req, signal ? { signal } : undefined);
+      let req = { max_tokens: maxTokens, ...rest, model, messages, stream: true, stream_options: { include_usage: true } }, headers;
+      if (agent) ({ req, headers } = await withAgent(req, agent));
+      const opts = signal || headers ? { ...(signal ? { signal } : {}), ...(headers ? { headers } : {}) } : undefined;
+      const stream = await inner.chat.completions.create(req, opts);
       let id = null, text = '', usage = null, finishReason = null; const tools = [];
       for await (const ch of stream) {
         if (ch.id) id = ch.id;
@@ -86,7 +114,7 @@ export function createClient({ apiKey, relay = process.env.SEALMIND_RELAY || DEF
       const message = { role: 'assistant', content: text || null, ...(tools.length ? { tool_calls: tools.filter(Boolean) } : {}) };
       let verified = null;
       if (verify && id) { try { verified = (await inner.verifyResponse(id)).signatureKind; } catch (e) { verified = 'failed: ' + (e.code || e.message); } }
-      return { id, text, message, usage, finishReason, verified };
+      return { id, text, message, usage, finishReason, verified, ...(agent ? { agent: headers['X-SealMind-Agent'], model: req.model } : {}) };
     },
     /**
      * Prepares a SEAL top-up for API credits. Nothing is signed or sent here: you get the exact
@@ -142,7 +170,8 @@ export function startProxy({ apiKey, relay, port = 8788, host = '127.0.0.1', log
       const path = req.url.split('?')[0].replace(/\/$/, '');
       if (req.method === 'GET' && (path === '/v1/models' || path === '/models')) {
         const ms = await sm.models();
-        return send(res, 200, { object: 'list', data: ms.map(m => ({ id: m.id, object: 'model', owned_by: 'sealmind' })) });
+        let ag = []; try { ag = await sm.agents(); } catch {}
+        return send(res, 200, { object: 'list', data: [...ms.map(m => ({ id: m.id, object: 'model', owned_by: 'sealmind' })), ...ag.map(a => ({ id: 'agent:' + a.id, object: 'model', owned_by: 'sealmind-market', name: a.name }))] });
       }
       if (req.method !== 'POST' || !(path === '/v1/chat/completions' || path === '/chat/completions')) return err(res, 404, 'Only /v1/models and /v1/chat/completions are supported.');
       const chunks = []; let n = 0;
@@ -151,7 +180,11 @@ export function startProxy({ apiKey, relay, port = 8788, host = '127.0.0.1', log
       const { stream: wantStream, stream_options, ...rest } = body;
       rest.model ||= DEFAULT_MODEL;
       const t0 = Date.now();
-      const up = await sm.inner.chat.completions.create({ ...rest, stream: true, stream_options: { include_usage: true } });
+      // model "agent:<id>" runs a market agent (its instructions and model).
+      let creq = { ...rest, stream: true, stream_options: { include_usage: true } }, opts;
+      const am = /^agent:(.+)$/.exec(rest.model);
+      if (am) { const w = await sm.withAgent(creq, am[1]); creq = w.req; opts = { headers: w.headers }; rest.model = rest.model + ' (' + creq.model + ')'; }
+      const up = await sm.inner.chat.completions.create(creq, opts);
       if (wantStream) {
         res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
         let id = null;
@@ -247,6 +280,8 @@ const HELP = `SealMind ${VERSION}: private AI, sealed on your machine.
 
   node sealmind.mjs ask "your question" [--model ID]
   node sealmind.mjs models
+  node sealmind.mjs agents [--cat legal] [--q words]   market agents
+  node sealmind.mjs agent <id> "your question"         run a market agent
   node sealmind.mjs balance
   node sealmind.mjs verify [MODEL]
   node sealmind.mjs proxy [--port 8788]      OpenAI-compatible, on 127.0.0.1
@@ -281,6 +316,22 @@ async function cli(argv) {
     await sm.verify(model);
     const r = await sm.chat({ model, messages: [{ role: 'user', content: q }], onDelta: d => process.stdout.write(d) });
     process.stdout.write('\n'); console.error(`[sealmind] ${model} · signed by ${r.verified}`); return;
+  }
+  if (cmd === 'agents') {
+    const cat = opt('cat', undefined), q = opt('q', undefined);
+    const list = await createClient({ requireKey: false }).agents({ cat, q });
+    if (!list.length) { console.log('No agents found.'); return; }
+    for (const x of list) console.log(`${x.id.padEnd(26)} ${(x.icon + ' ' + x.name).padEnd(34)} ${x.cat.padEnd(8)} ${x.model}`);
+    return;
+  }
+  if (cmd === 'agent') {
+    const id = a.shift(); const q = a.join(' ').trim();
+    if (!id || !q) throw new Error('Use: node sealmind.mjs agent <id> "your question"');
+    const sm = createClient();
+    const ag = await sm.agent(id);
+    await sm.verify(ag.model);
+    const r = await sm.chat({ agent: id, messages: [{ role: 'user', content: q }], onDelta: d => process.stdout.write(d) });
+    process.stdout.write('\n'); console.error(`[sealmind] ${ag.icon} ${ag.name} · ${ag.model} · signed by ${r.verified}`); return;
   }
   if (cmd === 'proxy') {
     const port = Number(opt('port', process.env.PORT || 8788));

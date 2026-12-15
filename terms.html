@@ -78,7 +78,7 @@
     </nav>
 
     <div class="doc">
-      <div class="draft rv"><i></i><div><strong>In force from launch.</strong> These terms apply to everyone who uses SealMind. If we change them, we update this page and the date below. Last updated 12 December 2026 (UTC).</div></div>
+      <div class="draft rv"><i></i><div><strong>In force from launch.</strong> These terms apply to everyone who uses SealMind. If we change them, we update this page and the date below. Last updated 15 December 2026 (UTC).</div></div>
 
       <section id="t-about">
         <h2>1. About these terms</h2>
@@ -104,6 +104,7 @@
           <li><strong>No health records.</strong> Don't send protected health information that is regulated by laws like HIPAA. SealMind is not built for that.</li>
           <li><strong>No uncensored models.</strong> We don't offer "uncensored" or "abliterated" models.</li>
           <li><strong>Agent Market.</strong> Agents in the market are made by SEAL holders, not by us. Their name, description and instructions are public. When you chat with one, its answers follow its maker's instructions, and the model's own safety rules still apply. Makers must follow section 9 and must not pretend to be a real person, brand or SealMind. We can hide or remove any agent, at any time, without notice. To report one, write to hello@sealmind.tech.</li>
+          <li><strong>Maker earnings.</strong> Market agents can also be used through the API. When someone pays with credits to use an agent, a part of that price (now 20%) is kept for its maker's wallet as earnings. Earnings can only be moved into SealMind credits, in the chat, with a credit key. They are not money, can't be cashed out or sent to a wallet, and have no value outside SealMind. Free messages and a maker's own use earn nothing. We can change the share, hold earnings that look like abuse, and end the program at any time.</li>
         </ul>
       </section>
 
@@ -208,7 +209,7 @@
         <ul>
           <li>We don't store chat content and we don't train models on it. Chat history stays on your device unless you choose otherwise.</li>
           <li>The relay keeps no request logs. To count the free daily limit, it stores a keyed hash of your IP address with a counter. Counters are deleted automatically after 48 hours.</li>
-          <li>Agent Market: for agents you publish, we store what you entered (name, description, category, icon, model, instructions), your wallet address, the time, and a count of chats started. All of this is public except the time. You can delete your agent at any time. To count chats, the relay keeps a keyed hash of the visitor's IP address with the agent and the day, deleted after 48 hours.</li>
+          <li>Agent Market: for agents you publish, we store what you entered (name, description, category, icon, model, instructions), your wallet address, the time, a count of chats started, and a count of calls that named the agent (with earnings per agent). The counts are public; earnings are shown only to the maker. You can delete your agent at any time. To count chats, the relay keeps a keyed hash of the visitor's IP address with the agent and the day, deleted after 48 hours.</li>
           <li>AI Council (for SEAL holders): one question is sent, sealed, to several models. We count how many council questions your wallet used today, to apply the daily limit. We do not see the question or the answers.</li>
           <li>Seal Vault (for SEAL holders): we store your notes, and your saved chats if you turn saving on, only in encrypted form, with your wallet address, their size and the time of the last change. The key is made in your browser from your wallet signature and never reaches us, so we can't read or restore them. You can delete any note or saved chat at any time.</li>
           <li>Credit balances and payment records (account id, transaction id, amount, time) are kept as long as needed for accounting and refunds. On-chain records are public and can't be deleted by anyone.</li>

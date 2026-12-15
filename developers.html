@@ -109,15 +109,25 @@ node sealmind.mjs ask <span class="s">"Hello from my agent"</span></pre>
         <tr><td class="mono">createClient({ apiKey })</td><td>Client. Reads <span class="mono">SEALMIND_API_KEY</span> if no key is given.</td></tr>
         <tr><td class="mono">verify(model)</td><td>Checks the gateway and model hardware reports. Throws if a check fails.</td></tr>
         <tr><td class="mono">chat({ model, messages, onDelta })</td><td>Sealed chat with streaming. Any OpenAI chat field can be added. Returns text, message, usage and the signature check.</td></tr>
+        <tr><td class="mono">chat({ agent: id, messages })</td><td>Runs a <a href="market.html" style="color:var(--mint)">market agent</a>: adds its open instructions and uses its model. Paid calls give part of the price to the agent's maker. New in 0.3.</td></tr>
+        <tr><td class="mono">agents({ cat, q })</td><td>Lists market agents (name, category, model, calls). New in 0.3.</td></tr>
         <tr><td class="mono">verifyAnswer(id)</td><td>Checks the enclave's signature over one answer.</td></tr>
         <tr><td class="mono">balance()</td><td>Credits left, in dollars.</td></tr>
         <tr><td class="mono">models()</td><td>Models and prices.</td></tr>
         <tr><td class="mono">sealTopup({ usd, from })</td><td>Prepares a SEAL top-up ($1 to $50). Returns the exact transaction for you to sign in your own wallet. With <span class="mono">from</span>, it checks your SEAL balance and simulates first. It never signs or sends.</td></tr>
         <tr><td class="mono">claim(tx)</td><td>Adds credits for a top-up you sent. Returns added or pending.</td></tr>
-        <tr><td class="mono">startProxy({ port })</td><td>OpenAI-compatible endpoint on 127.0.0.1 for other tools and languages.</td></tr>
+        <tr><td class="mono">startProxy({ port })</td><td>OpenAI-compatible endpoint on 127.0.0.1 for other tools and languages. Use <span class="mono">model: "agent:&lt;id&gt;"</span> to run a market agent.</td></tr>
       </tbody></table></div>
   </div></section>
 
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <h2 class="rv">Market agents from code</h2>
+    <p class="muted rv" style="max-width:68ch">Every agent in the <a href="market.html" style="color:var(--mint)">Agent Market</a> can be used from your app. Its instructions are public, so the SDK adds them on your machine and seals them with your message, like any chat. Open an agent's <b>Recipe · API</b> to copy its id.</p>
+    <pre class="rv" style="margin-top:14px">node sealmind.mjs agents --cat legal
+node sealmind.mjs agent <span class="s">AGENT_ID</span> <span class="s">"Check this clause: …"</span></pre>
+    <p class="small muted rv" style="margin-top:10px">Paid calls (credits) give 20% of the price to the agent's maker, as SealMind credits. Free calls and a maker's own calls give nothing. The relay can't read sealed messages, so it only checks that the agent exists and the model matches.</p>
+  </div></section>
 
   <section class="band" style="padding-top:0"><div class="wrap">
     <h2 class="rv">SEAL top-up from the terminal</h2>
